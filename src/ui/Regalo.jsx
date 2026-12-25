@@ -26,6 +26,7 @@ export default function Regalo({ g, prueba, onVolver, onResponder }) {
             </div>
             <div className="lado-carta"><Hoja l={g.l} ramo={g.b} /></div>
           </div>
+          {g.p?.foto && <section className="foto-carta"><div><span>Una foto para recordar</span><img src={g.p.foto} alt="Foto adjunta a la carta" /></div></section>}
           <section className="ahora">
             <h2>Ahora te toca a ti</h2>
             <p>Hay 45 flores esperando en el taller. Arma el ramo que quieras y mándalo con una carta{g.l.de ? `, a ${g.l.de} o a quien tú quieras` : ''}.</p>

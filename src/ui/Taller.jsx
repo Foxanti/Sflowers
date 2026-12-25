@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { FLORES, FLOR, CLASES, COLORES } from '../arte/flores.js'
 import { PAPELES, TINTES, CINTAS, PAISAJES, LISOS, sorpresa, agregar, ordenar, especies, MAX } from '../arte/ramo.js'
-import { LETRAS, HOJAS, TINTAS, SOBRES, LACRES, cifrar, compacto, cartaPapel } from '../datos.js'
+import { LETRAS, HOJAS, TINTAS, SOBRES, LACRES, ESTILOS_LACRE, ESTAMPILLAS, cifrar, compacto, cartaPapel } from '../datos.js'
 import { Escena, Fondo, Flor, MiniRamo, MiniFondo, fotoRamo, bajar } from './Escena.jsx'
 import { Hoja, Sobre } from './Papel.jsx'
 import { VISTA } from './Regalo.jsx'
@@ -62,7 +62,22 @@ export default function Taller({ g, set, deshacer, rehacer, puede, onProbar, due
     if (!archivo) return
     if (!archivo.type.startsWith('image/')) { setAviso('Selecciona una imagen.'); ev.target.value = ''; return }
     if (archivo.size > 10 * 1024 * 1024) { setAviso('La foto no puede superar 10 MB.'); ev.target.value = ''; return }
-    setFoto(archivo)
+    const img = new Image()
+    const url = URL.createObjectURL(archivo)
+    img.onload = () => {
+      const max = 900, escala = Math.min(1, max / Math.max(img.width, img.height))
+      const c = document.createElement('canvas')
+      c.width = Math.round(img.width * escala); c.height = Math.round(img.height * escala)
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height)
+      c.toBlob(blob => {
+        if (!blob) return
+        setFoto(new File([blob], 'foto-carta.jpg', { type: 'image/jpeg' }))
+        set(p => ({ ...p, p: { foto: c.toDataURL('image/jpeg', 0.76) } }))
+      }, 'image/jpeg', 0.76)
+      URL.revokeObjectURL(url)
+    }
+    img.onerror = () => { URL.revokeObjectURL(url); setAviso('No se pudo leer esa imagen.') }
+    img.src = url
   }
   const compartir = async () => {
     if (!navigator.share) { await copiar(); return }
@@ -129,14 +144,15 @@ export default function Taller({ g, set, deshacer, rehacer, puede, onProbar, due
 
           {paso === 'enviar' && <>
             <Grupo t="Sobre"><Colores t="Color del sobre" lista={SOBRES} op={Object.keys(SOBRES)} v={e.c} on={c => E({ c })} /></Grupo>
-            <Grupo t="Sello de lacre"><Colores t="Color del sello" lista={LACRES} op={Object.keys(LACRES)} v={e.s} on={s => E({ s })} /></Grupo>
+            <Grupo t="Estampilla"><div className="chips">{Object.entries(ESTAMPILLAS).map(([k, t]) => <button key={k} aria-pressed={(e.estampilla || 'ramo') === k} onClick={() => E({ estampilla: k })}>{t}</button>)}</div></Grupo>
+            <Grupo t="Sello de lacre"><Colores t="Color del sello" lista={LACRES} op={Object.keys(LACRES)} v={e.s} on={s => E({ s })} /><div className="chips">{Object.entries(ESTILOS_LACRE).map(([k, t]) => <button key={k} aria-pressed={(e.lacre || 'clásico') === k} onClick={() => E({ lacre: k })}>{t}</button>)}</div></Grupo>
             {!l.text.trim() && <p className="aviso">Todavía no has escrito la carta. <button className="liga" onClick={() => setPaso('carta')}>Escribirla</button></p>}
             <div className="acciones">
               <button className="boton" onClick={onProbar}>Ver cómo le llegará</button>
               {VISTA ? <p>Esta es una vista previa. Los botones para mandar el enlace y bajar la foto aparecen cuando la página está en Netlify.</p> : <>
                 <button className="boton claro" onClick={copiar}>Copiar el enlace</button>
                 <label className="adjunto"><span>Adjuntar foto <small>(opcional)</small></span><input type="file" accept="image/*" onChange={adjuntar} /></label>
-                {fotoUrl && <div className="foto-adjunta"><img src={fotoUrl} alt="Vista previa de la foto adjunta" /><button type="button" className="liga" onClick={() => setFoto(null)}>Quitar foto</button></div>}
+                {fotoUrl && <div className="foto-adjunta"><img src={fotoUrl} alt="Vista previa de la foto adjunta" /><button type="button" className="liga" onClick={() => { setFoto(null); set(p => ({ ...p, p: null })) }}>Quitar foto</button></div>}
                 <button className="boton claro" onClick={compartir}>Compartir</button>
                 <button className="boton claro" onClick={async () => bajar(await fotoRamo(b, carta), 'ramo.png')}>Guardar foto del ramo</button></>}
               {aviso && <p className="aviso" role="status">{aviso}</p>}

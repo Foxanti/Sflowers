@@ -10,11 +10,19 @@ export const HOJAS = { crema: 'Crema', rayada: 'Rayada', cuadros: 'Cuadriculada'
 export const TINTAS = { azul: ['Azul', '#26356f'], negra: ['Negra', '#2a2530'], vino: ['Vino', '#7d1834'], verde: ['Verde', '#1f5a40'], violeta: ['Violeta', '#5b3390'], blanca: ['Blanca', '#fdf6e6'] }
 export const SOBRES = { rojo: ['Rojo', '#c93443'], kraft: ['Kraft', '#cfa470'], blanco: ['Blanco', '#faf6ec'], rosa: ['Rosa', '#f0a3b4'], verde: ['Verde', '#2b6148'], azul: ['Azul', '#33508f'], lila: ['Lila', '#b79ad8'] }
 export const LACRES = { rojo: ['Rojo', '#a8182c'], dorado: ['Dorado', '#c08a2b'], verde: ['Verde', '#1d5540'], morado: ['Morado', '#5e3389'], rosa: ['Rosa', '#d6587c'] }
+export const ESTILOS_LACRE = {
+  clásico: 'Inicial', corazón: 'Corazón', estrella: 'Estrella', floral: 'Flor', real: 'Sello real'
+}
+export const ESTAMPILLAS = {
+  ramo: 'Ramo', corazón: 'Corazón', sol: 'Sol', inicial: 'Inicial', estrella: 'Estrella'
+}
 
 export const hoy = () => new Date().toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' })
 export const nuevo = (l = {}) => ({
   b: { items: [], w: { t: 'liso', c: 'blanco', r: 'saten', rc: 'rosa' }, bg: 'campo' },
-  l: { para: '', de: '', fecha: hoy(), text: '', hoja: 'crema', letra: 'aurora', tinta: 'azul', ...l }, e: { c: 'rojo', s: 'dorado' }
+  l: { para: '', de: '', fecha: hoy(), text: '', hoja: 'crema', letra: 'aurora', tinta: 'azul', ...l },
+  e: { c: 'rojo', s: 'dorado', lacre: 'clásico', estampilla: 'ramo' },
+  p: null
 })
 
 const una = (v, lista, def) => (typeof v === 'string' && Object.hasOwn(lista, v) ? v : def)
@@ -33,7 +41,13 @@ export function limpiar(g) {
       w: { t: una(w.t, PAPELES, 'liso'), c: una(w.c, TINTES, 'blanco'), r: una(w.r, CINTAS, 'saten'), rc: una(w.rc, TINTES, 'rosa') }, bg: una(g.b.bg, FONDOS, 'campo')
     },
     l: { para: txt(g.l.para, 40), de: txt(g.l.de, 40), fecha: txt(g.l.fecha, 40), text: txt(g.l.text, 3000), hoja: una(g.l.hoja, HOJAS, 'crema'), letra: una(g.l.letra, LETRAS, 'aurora'), tinta: una(g.l.tinta, TINTAS, 'azul') },
-    e: { c: una(g.e?.c, SOBRES, 'rojo'), s: una(g.e?.s, LACRES, 'dorado') }
+    e: {
+      c: una(g.e?.c, SOBRES, 'rojo'),
+      s: una(g.e?.s, LACRES, 'dorado'),
+      lacre: una(g.e?.lacre, ESTILOS_LACRE, 'clásico'),
+      estampilla: una(g.e?.estampilla, ESTAMPILLAS, 'ramo')
+    },
+    p: typeof g.p?.foto === 'string' && g.p.foto.startsWith('data:image/') ? { foto: g.p.foto.slice(0, 500000) } : null
   }
 }
 export const compacto = g => ({ ...g, b: { ...g.b, items: g.b.items.map(i => [i.id, i.col, Math.round(i.x), Math.round(i.y), Math.round(i.s * 100), Math.round(i.rot * 100), i.v]) } })

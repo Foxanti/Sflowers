@@ -98,6 +98,7 @@ details{border-top:1.5px solid var(--linea);padding-top:16px}summary{font-weight
 .direccion small{display:block;font-size:.55em}
 .estampilla{position:absolute;right:5%;top:7%;padding:6px;background:radial-gradient(circle at 5px 5px,transparent 3px,#fffdf6 3.4px) -5px -5px/10px 10px;transform:rotate(3deg)}
 .estampilla span{display:grid;place-items:center;width:78px;height:88px;background:#cfe3d2;overflow:hidden}
+.estampilla svg{width:68px;height:68px}.estampilla-inicial span{background:#fff3df}.sello-inicial{font-family:"Yeseva One",serif;font-size:48px;color:var(--rojo)}
 .matasello{position:absolute;right:20%;top:11%;width:30%;opacity:.55}
 .interior,.papelito,.lado,.abajo,.solapa,.s-fuera,.s-dentro{position:absolute;inset:0}
 .interior{background:var(--soo);border-radius:6px;box-shadow:0 20px 44px rgba(30,18,44,.34)}
@@ -131,6 +132,11 @@ details{border-top:1.5px solid var(--linea);padding-top:16px}summary{font-weight
 .dicen ul{list-style:none;margin:36px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:26px 28px}
 .dicen li{display:flex;align-items:center;gap:16px}.dicen li canvas{flex:none}
 .dicen q{display:block;font-family:"Yeseva One",serif;font-size:22px;line-height:1.15;color:var(--verde);quotes:none;margin-bottom:5px}.dicen li span{display:block;font-weight:700}.dicen i{color:var(--gris)}
+.foto-carta{position:relative;display:grid;place-items:center;padding:clamp(48px,7vw,88px) 20px;background:rgba(255,250,240,.78);border-block:1px solid rgba(255,255,255,.7)}
+.foto-carta>div{position:relative;width:min(620px,88vw);padding:18px 18px 52px;background:#fffdf7;box-shadow:0 18px 50px rgba(30,18,44,.28);transform:rotate(-1.2deg)}
+.foto-carta>div::after{content:"";position:absolute;left:50%;top:-12px;width:110px;height:28px;background:rgba(231,210,169,.76);transform:translateX(-50%) rotate(2deg)}
+.foto-carta span{display:block;padding-bottom:10px;text-align:center;font-family:"Yeseva One",serif;color:var(--verde)}
+.foto-carta img{display:block;width:100%;max-height:min(70dvh,720px);object-fit:contain;background:#f2eddf}
 .ahora{background:var(--verde);color:#eaf1e2;padding:clamp(48px,7vw,88px) max(20px,calc((100vw - 1160px)/2)) calc(clamp(48px,7vw,88px) + env(safe-area-inset-bottom,0px))}
 .ahora h2{color:#fdf3d8}.ahora p{max-width:34em;font-size:19px;margin:14px 0 26px}
 .roto{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}.roto h1{font-size:36px;color:var(--verde)}.roto p{max-width:28em;font-size:19px}
