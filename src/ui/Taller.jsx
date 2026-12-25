@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { FLORES, FLOR, CLASES, COLORES } from '../arte/flores.js'
-import { PAPELES, TINTES, CINTAS, FONDOS, RECETAS, receta, sorpresa, agregar, ordenar, especies, oscuro, MAX } from '../arte/ramo.js'
+import { PAPELES, TINTES, CINTAS, PAISAJES, LISOS, sorpresa, agregar, ordenar, especies, MAX } from '../arte/ramo.js'
 import { LETRAS, HOJAS, TINTAS, SOBRES, LACRES, IDEAS, cifrar, compacto, cartaPapel } from '../datos.js'
-import { Escena, Fondo, Flor, MiniRamo, fotoRamo, bajar } from './Escena.jsx'
+import { Escena, Fondo, Flor, MiniRamo, MiniFondo, fotoRamo, bajar } from './Escena.jsx'
 import { Hoja, Sobre } from './Papel.jsx'
 import { VISTA } from './Regalo.jsx'
 
@@ -18,13 +18,12 @@ const Colores = ({ lista, op, v, on, t }) => (
 )
 const Grupo = ({ t, children }) => <section className="grupo"><h3>{t}</h3>{children}</section>
 
-const PASOS = { flores: 'Flores', envoltorio: 'Envoltorio', carta: 'Carta', enviar: 'Enviar' }
+const PASOS = { flores: 'Flores', envoltorio: 'Envoltorio', fondo: 'Fondo', carta: 'Carta', enviar: 'Enviar' }
 const sin = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
 export default function Taller({ g, set, deshacer, rehacer, puede, onProbar, duenio }) {
   const [paso, setPaso] = useState('flores'), [sel, setSel] = useState(-1), [clase, setClase] = useState('todas'), [busca, setBusca] = useState(''), [aviso, setAviso] = useState(''), [colDe, setColDe] = useState({})
   const panel = useRef(), { b, l, e } = g, carta = useMemo(() => cartaPapel(l), [l.text, l.letra]), it = b.items[sel]
-  const recetas = useMemo(() => RECETAS.map(R => { const x = receta(R); return { ...x, items: x.items.map(i => ({ ...i, v: 0 })) } }), [])
   useEffect(() => { panel.current.scrollTop = 0; setSel(-1); setAviso('') }, [paso])
   useEffect(() => { if (sel >= b.items.length) setSel(-1) }, [b.items.length])
 
@@ -54,7 +53,7 @@ export default function Taller({ g, set, deshacer, rehacer, puede, onProbar, due
   const compartir = async () => { try { await navigator.share({ title: 'Una carta para ti', text: mensaje(), url: enlace() }) } catch { /* cancelado */ } }
 
   return (
-    <main className={'taller' + (oscuro(b.bg) ? ' de-noche' : '')}>
+    <main className="taller">
       <div className={'mesa en-' + paso}>
         <Fondo bg={b.bg} />
         <header><h1>Carta en flor</h1>
@@ -63,7 +62,7 @@ export default function Taller({ g, set, deshacer, rehacer, puede, onProbar, due
           <Escena ramo={b} carta={carta} elegida={sel} onElegir={setSel} onMover={(i, x, y) => B(p => ({ items: p.items.map((o, n) => (n === i ? { ...o, x, y } : o)) }), 'mover' + i)} onTecla={tecla} etiqueta={`Tu ramo, con ${b.items.length} flores. Elige una y muévela con las flechas.`}>
             {!b.items.length && <p className="nada">Tu ramo está vacío. Toca una flor de la lista para ponerla aquí.</p>}
           </Escena>)}
-        {(paso === 'flores' || paso === 'envoltorio') && <div className="barra">
+        {['flores', 'envoltorio', 'fondo'].includes(paso) && <div className="barra">
           {it ? <>
             <Colores t={`Color de ${FLOR[it.id].n}`} lista={COLORES} op={FLOR[it.id].col} v={it.col} on={k => { cambia({ col: k }); setColDe(c => ({ ...c, [it.id]: k })) }} />
             <div className="fila"><Boton i="menos" t="Más pequeña" onClick={() => cambia({ s: Math.max(0.5, it.s - 0.08) }, 'tam')} /><Boton i="mas" t="Más grande" onClick={() => cambia({ s: Math.min(1.6, it.s + 0.08) }, 'tam')} /><Boton i="izq" t="Girar a la izquierda" onClick={() => cambia({ rot: (it.rot - 0.15) % 6.283 }, 'giro')} /><Boton i="der" t="Girar a la derecha" onClick={() => cambia({ rot: (it.rot + 0.15) % 6.283 }, 'giro')} /><Boton i="frente" t="Traer adelante" onClick={() => capa(1)} /><Boton i="fondo" t="Mandar atrás" onClick={() => capa(-1)} /><Boton i="copia" t="Duplicar" onClick={duplica} /><Boton i="borra" t="Quitar" onClick={quita} /></div>
@@ -75,7 +74,6 @@ export default function Taller({ g, set, deshacer, rehacer, puede, onProbar, due
         <nav aria-label="Pasos">{Object.entries(PASOS).map(([k, t]) => <button key={k} aria-current={paso === k ? 'step' : undefined} onClick={() => setPaso(k)}>{t}</button>)}</nav>
         <div className="cuerpo" ref={panel}>
           {paso === 'flores' && <>
-            <Grupo t="Empieza con un ramo hecho"><div className="tira">{RECETAS.map((R, i) => <button key={R.n} className="receta" onClick={() => { setSel(-1); B(receta(R)) }}><MiniRamo ramo={recetas[i]} carta={carta} px={104} /><span>{R.n}</span></button>)}</div></Grupo>
             <Grupo t="Elige flor por flor">
               <input id="busca" type="search" placeholder="Busca por nombre o por lo que dice" aria-label="Buscar flores" value={busca} onChange={ev => setBusca(ev.target.value)} />
               <div className="chips">{Object.entries({ todas: 'Todas', ...CLASES }).map(([k, t]) => <button key={k} aria-pressed={clase === k} onClick={() => setClase(k)}>{t}</button>)}</div>
@@ -90,7 +88,11 @@ export default function Taller({ g, set, deshacer, rehacer, puede, onProbar, due
             <Grupo t="Envoltorio"><div className="papeles">{Object.entries(PAPELES).map(([k, t]) => <button key={k} aria-pressed={b.w.t === k} onClick={() => W({ t: k })}><MiniRamo ramo={{ items: [], w: { ...b.w, t: k }, bg: b.bg }} carta={carta} px={76} /><span>{t}</span></button>)}</div></Grupo>
             {b.w.t !== 'cinta' && <Grupo t="Color"><Colores t="Color del envoltorio" lista={TINTES} op={Object.keys(TINTES)} v={b.w.c} on={c => W({ c })} /></Grupo>}
             <Grupo t="Cinta"><div className="chips">{Object.entries(CINTAS).map(([k, t]) => <button key={k} aria-pressed={b.w.r === k} onClick={() => W({ r: k })}>{t}</button>)}</div><Colores t="Color de la cinta" lista={TINTES} op={Object.keys(TINTES)} v={b.w.rc} on={rc => W({ rc })} /></Grupo>
-            <Grupo t="Fondo"><Colores t="Color del fondo" lista={FONDOS} op={Object.keys(FONDOS)} v={b.bg} on={bg => B({ bg })} /></Grupo>
+          </>}
+
+          {paso === 'fondo' && <>
+            <Grupo t="Paisajes"><div className="paisajes">{Object.entries(PAISAJES).map(([k, [t]]) => <button key={k} aria-pressed={b.bg === k} onClick={() => B({ bg: k })}><MiniFondo bg={k} /><span>{t}</span></button>)}</div></Grupo>
+            <Grupo t="Colores lisos"><Colores t="Color liso para el fondo" lista={LISOS} op={Object.keys(LISOS)} v={b.bg} on={bg => B({ bg })} /></Grupo>
           </>}
 
           {paso === 'carta' && <>

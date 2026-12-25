@@ -38,7 +38,7 @@ function App({ fijo }) {
   const responder = () => {
     if (prueba) return setPrueba(false)
     const { para, de } = regalo.l
-    if (s.g.l.para !== de || !s.antes.length) set(() => nuevo({ para: de, de: para }, -1))
+    if (s.g.l.para !== de || !s.antes.length) set(() => nuevo({ para: de, de: para }))
     history.replaceState(null, '', location.pathname + location.search); setRegalo(null)
   }
   if (roto) return <main className="roto"><h1>Esta carta llegó incompleta</h1><p>Parece que el enlace se cortó al copiarlo. Pide que te lo manden otra vez, completo.</p><button className="boton" onClick={() => { history.replaceState(null, '', location.pathname); setRoto(false) }}>Entrar al taller</button></main>

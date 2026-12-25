@@ -1,6 +1,6 @@
 import LZ from 'lz-string'
 import { FLOR } from './arte/flores.js'
-import { PAPELES, TINTES, CINTAS, FONDOS, RECETAS, receta, MAX } from './arte/ramo.js'
+import { PAPELES, TINTES, CINTAS, FONDOS, MAX } from './arte/ramo.js'
 
 export const LETRAS = {
   aurora: ['Aurora', 'La Belle Aurore', 27, 1.35], manzana: ['Pluma', 'Homemade Apple', 19, 1.9], cuaderno: ['Cuaderno', 'Cedarville Cursive', 23, 1.55],
@@ -12,8 +12,8 @@ export const SOBRES = { rojo: ['Rojo', '#c93443'], kraft: ['Kraft', '#cfa470'], 
 export const LACRES = { rojo: ['Rojo', '#a8182c'], dorado: ['Dorado', '#c08a2b'], verde: ['Verde', '#1d5540'], morado: ['Morado', '#5e3389'], rosa: ['Rosa', '#d6587c'] }
 
 export const hoy = () => new Date().toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' })
-export const nuevo = (l = {}, r = 0) => ({
-  b: r < 0 ? { items: [], w: { t: 'liso', c: 'blanco', r: 'saten', rc: 'rosa' }, bg: 'cielo' } : receta(RECETAS[r]),
+export const nuevo = (l = {}) => ({
+  b: { items: [], w: { t: 'liso', c: 'blanco', r: 'saten', rc: 'rosa' }, bg: 'campo' },
   l: { para: '', de: '', fecha: hoy(), text: '', hoja: 'crema', letra: 'aurora', tinta: 'azul', ...l }, e: { c: 'rojo', s: 'dorado' }
 })
 
@@ -30,7 +30,7 @@ export function limpiar(g) {
       items: (Array.isArray(g.b.items) ? g.b.items : []).slice(0, MAX).map(i => (Array.isArray(i) ? { id: i[0], col: i[1], x: i[2], y: i[3], s: i[4] / 100, rot: i[5] / 100, v: i[6] } : i))
         .filter(i => i && typeof i.id === 'string' && Object.hasOwn(FLOR, i.id))
         .map(i => ({ id: i.id, col: FLOR[i.id].col.includes(i.col) ? i.col : FLOR[i.id].col[0], x: num(i.x, 60, 940, 500), y: num(i.y, 90, 860, 430), s: num(i.s, 0.5, 1.6, 1), rot: num(i.rot, -7, 7, 0), v: num(Math.round(i.v), 0, 3, 0) })),
-      w: { t: una(w.t, PAPELES, 'liso'), c: una(w.c, TINTES, 'blanco'), r: una(w.r, CINTAS, 'saten'), rc: una(w.rc, TINTES, 'rosa') }, bg: una(g.b.bg, FONDOS, 'cielo')
+      w: { t: una(w.t, PAPELES, 'liso'), c: una(w.c, TINTES, 'blanco'), r: una(w.r, CINTAS, 'saten'), rc: una(w.rc, TINTES, 'rosa') }, bg: una(g.b.bg, FONDOS, 'campo')
     },
     l: { para: txt(g.l.para, 40), de: txt(g.l.de, 40), fecha: txt(g.l.fecha, 40), text: txt(g.l.text, 3000), hoja: una(g.l.hoja, HOJAS, 'crema'), letra: una(g.l.letra, LETRAS, 'aurora'), tinta: una(g.l.tinta, TINTAS, 'azul') },
     e: { c: una(g.e?.c, SOBRES, 'rojo'), s: una(g.e?.s, LACRES, 'dorado') }

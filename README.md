@@ -21,6 +21,7 @@ Si el repositorio es público, cualquiera puede leer la carta guardada en `regal
 
 ## Dónde está cada cosa
 
-- `src/arte/flores.js`: las 45 flores, sus colores y lo que dice cada una
-- `src/arte/ramo.js`: envoltorios, cintas, fondos y ramos hechos
+- `src/arte/flores.js`: las 45 flores, sus colores y lo que dice cada una (la frase está en `di: '...'`)
+- `src/arte/paisajes.js`: los paisajes del fondo
+- `src/arte/ramo.js`: envoltorios, cintas y colores lisos
 - `src/datos.js`: letras, papeles, sobres e ideas para la carta

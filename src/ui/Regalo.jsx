@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { especies, oscuro } from '../arte/ramo.js'
+import { especies } from '../arte/ramo.js'
 import { FLOR } from '../arte/flores.js'
 import { cartaPapel } from '../datos.js'
 import { Escena, Fondo, Flor, fotoRamo, bajar } from './Escena.jsx'
@@ -13,7 +13,7 @@ export default function Regalo({ g, prueba, onVolver, onResponder }) {
   useEffect(() => { document.title = g.l.para ? `Una carta para ${g.l.para}` : 'Tienes una carta'; return () => { document.title = 'Carta en flor' } }, [g.l.para])
   useEffect(() => { if (abierto) { scrollTo(0, 0); arriba.current?.focus({ preventScroll: true }) } }, [abierto])
   return (
-    <main className={'regalo' + (oscuro(g.b.bg) ? ' de-noche' : '')}>
+    <main className="regalo">
       <Fondo bg={g.b.bg} />
       {prueba && <button className="boton claro volver" onClick={onVolver}>Volver al taller</button>}
       {!abierto ? <Sobre g={g} onAbierto={() => setAbierto(true)} /> : (

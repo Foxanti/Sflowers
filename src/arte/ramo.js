@@ -1,5 +1,6 @@
 import { azar, tono, mezcla, rgba, trazo, TAU } from './pincel.js'
 import { FLORES, FLOR, sprite, ESCALA } from './flores.js'
+import { PAISAJES, pintarPaisaje } from './paisajes.js'
 
 export const ANCHO = 1000, ALTO = 1250, MAX = 45
 const CX = 500, CY = 430
@@ -13,9 +14,11 @@ export const TINTES = {
   salvia: ['Salvia', '#a9bf9a'], bosque: ['Verde bosque', '#23503c'], celeste: ['Celeste', '#a8cbe8'], lila: ['Lila', '#c3a9de'], noche: ['Azul noche', '#24304f'], kraft: ['Kraft', '#c99a68']
 }
 export const CINTAS = { saten: 'Satén', organza: 'Organza', yute: 'Yute' }
-export const FONDOS = {
+export const LISOS = {
   rosa: ['Rosa', '#f6bcc6'], sol: ['Mantequilla', '#fadd86'], cielo: ['Cielo', '#a9d1ea'], lila: ['Lila', '#cfbbea'], jardin: ['Jardín', '#1f4d3a'], noche: ['Noche', '#1f2a4d'], blanco: ['Blanco', '#fbf8f1']
 }
+export const FONDOS = { ...PAISAJES, ...LISOS }
+export { PAISAJES }
 const VASIJA = { florero: 790, jarra: 800, canasta: 1000, caja: 1000 }
 export const esVasija = t => t in VASIJA
 const nudo = t => VASIJA[t] || 905
@@ -61,23 +64,6 @@ export function ordenar(items) {
 }
 const porCapas = L => [...L].sort((a, b) => CAPA[FLOR[a.id].clase] - CAPA[FLOR[b.id].clase] || (FLOR[a.id].clase === 'flor' ? a.y - b.y : 0))
 
-export const RECETAS = [
-  { n: 'Jardín de domingo', l: 'eucalipto:plata*4 paniculata:blanco*3 delfinio:celeste*2 peonia:rosa*3 rosa:palo*4 ranunculo:durazno*3 margarita:blanco*3', w: ['kraft', 'kraft', 'saten', 'rosa'], bg: 'cielo' },
-  { n: 'Tarde de verano', l: 'ruscus:verde*4 trigo:trigo*3 craspedia:amarillo*2 girasol:amarillo*3 gerbera:naranja*3 dalia:coral*3 ranunculo:amarillo*2', w: ['liso', 'blanco', 'yute', 'kraft'], bg: 'rosa' },
-  { n: 'Tulipanes y ya', l: 'ruscus:lima*3 tulipan:rosa*4 tulipan:durazno*4 tulipan:blanco*4', w: ['florero', 'celeste', 'saten', 'blanco'], bg: 'sol' },
-  { n: 'Azul de medianoche', l: 'eucalipto:plata*4 delfinio:azul*3 nomeolvides:celeste*2 hortensia:celeste*2 anemona:blanco*4 iris:morado*2 rosa:blanco*3', w: ['seda', 'noche', 'organza', 'celeste'], bg: 'lila' },
-  { n: 'Rojo te quiero', l: 'helecho:verde*4 paniculata:blanco*4 hiperico:rojo*2 rosa:rojo*9', w: ['carta', 'blanco', 'saten', 'rojo'], bg: 'rosa' },
-  { n: 'Trópico', l: 'monstera:verde*4 ave:naranja*3 hibisco:coral*3 orquidea:fucsia*3 protea:rosa*1 lirio:rosa*2', w: ['canasta', 'kraft', 'yute', 'kraft'], bg: 'jardin' },
-  { n: 'Campo silvestre', l: 'helecho:lima*3 lavanda:morado*3 estatice:lila*2 amapola:rojo*3 margarita:blanco*4 cosmos:rosa*3 pensamiento:morado*2 nomeolvides:azul*2', w: ['jarra', 'blanco', 'yute', 'kraft'], bg: 'sol' },
-  { n: 'Primavera en Kioto', l: 'olivo:plata*3 cerezo:palo*5 magnolia:palo*3 camelia:blanco*3 ranunculo:palo*2', w: ['caja', 'rosa', 'saten', 'blanco'], bg: 'blanco' }
-]
-export function receta(R) {
-  let items = []
-  for (const p of R.l.split(' ')) { const [, id, col, n] = p.match(/(\w+):(\w+)\*(\d+)/); for (let i = 0; i < +n; i++) items = agregar(items, id, col, { rot: (Math.random() - 0.5) * 0.24 }) }
-  const [t, c, r, rc] = R.w
-  return { items: porCapas(items), w: { t, c, r, rc }, bg: R.bg }
-}
-
 const ARMONIAS = [['rosa', 'palo', 'blanco', 'fucsia'], ['durazno', 'coral', 'crema', 'amarillo', 'naranja'], ['azul', 'celeste', 'blanco', 'lila'], ['morado', 'lila', 'rosa', 'blanco'], ['vino', 'palo', 'durazno', 'crema'], ['rojo', 'coral', 'palo', 'blanco'], ['amarillo', 'blanco', 'celeste', 'crema']]
 export function sorpresa() {
   const uno = L => L[Math.floor(Math.random() * L.length)], pal = uno(ARMONIAS)
@@ -89,7 +75,7 @@ export function sorpresa() {
   let items = []
   const pon = (L, n) => L.forEach(([f, c]) => { for (let i = 0; i < n(); i++) items = agregar(items, f.id, c, { rot: (Math.random() - 0.5) * 0.24 }) })
   pon(de('follaje', 1), () => 4); pon(de('espiga', 1), () => 3); pon(de('relleno', 1), () => 3); pon(de('flor', 4), () => 3)
-  return { items: porCapas(items), w: { t: uno(Object.keys(PAPELES).filter(p => p !== 'cinta')), c: uno(Object.keys(TINTES)), r: uno(Object.keys(CINTAS)), rc: uno(Object.keys(TINTES)) }, bg: uno(Object.keys(FONDOS)) }
+  return { items: porCapas(items), w: { t: uno(Object.keys(PAPELES).filter(p => p !== 'cinta')), c: uno(Object.keys(TINTES)), r: uno(Object.keys(CINTAS)), rc: uno(Object.keys(TINTES)) } }
 }
 
 /* ---------- papeles ---------- */
@@ -294,8 +280,9 @@ export function tocar(ramo, x, y) {
   return mejor
 }
 
-// Fondo con la luz de una ventana.
+// Paisaje, o color liso con la luz de una ventana.
 export function pintarFondo(c, bg, W, H) {
+  if (bg in PAISAJES) return pintarPaisaje(c, bg, W, H)
   const m = FONDOS[bg][1], oscuro = bg === 'jardin' || bg === 'noche'
   const g = c.createLinearGradient(0, 0, W * 0.4, H); g.addColorStop(0, tono(m, oscuro ? 0.05 : 0.02)); g.addColorStop(1, tono(m, -0.05))
   c.fillStyle = g; c.fillRect(0, 0, W, H)
@@ -306,5 +293,4 @@ export function pintarFondo(c, bg, W, H) {
 
 // Significados sin repetir, en orden de aparición.
 export const especies = ramo => { const m = new Map(); for (const it of [...ramo.items].reverse()) { const e = m.get(it.id); if (e) e.n++; else m.set(it.id, { id: it.id, col: it.col, v: it.v, n: 1 }) } return [...m.values()].sort((a, b) => CAPA[FLOR[b.id].clase] - CAPA[FLOR[a.id].clase] || b.n - a.n) }
-export const oscuro = bg => bg === 'jardin' || bg === 'noche'
 

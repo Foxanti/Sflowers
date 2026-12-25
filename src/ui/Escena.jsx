@@ -15,7 +15,15 @@ function useMedida(ref) {
 
 export function Fondo({ bg }) {
   const caja = useRef(), cv = useRef(), m = useMedida(caja)
-  useEffect(() => { if (!m?.w) return; cv.current.width = m.w; cv.current.height = m.h; pintarFondo(cv.current.getContext('2d'), bg, m.w, m.h) }, [bg, m])
+  const ya = useRef({})
+  useEffect(() => {
+    if (!m?.w || !m.h) return
+    // En el teléfono la barra del navegador cambia un poco el alto: no hace falta repintar.
+    const y = ya.current; if (y.bg === bg && y.w === m.w && Math.abs(y.h - m.h) < 130) return
+    ya.current = { bg, w: m.w, h: m.h }
+    const d = Math.min(2, devicePixelRatio || 1), c = cv.current, x = c.getContext('2d'); c.width = Math.round(m.w * d); c.height = Math.round(m.h * d)
+    x.setTransform(d, 0, 0, d, 0, 0); pintarFondo(x, bg, m.w, m.h)
+  }, [bg, m])
   useEffect(() => { document.body.style.background = FONDOS[bg][1] }, [bg])
   return <div ref={caja} className="fondo" aria-hidden="true"><canvas ref={cv} /></div>
 }
@@ -72,12 +80,25 @@ export function Flor({ id, col, v = 0, px = 72, ...r }) {
   return <canvas ref={cv} width={px * 2} height={px * 2} style={{ width: px, height: px }} aria-hidden="true" {...r} />
 }
 
+// Miniatura de cada fondo, pintada una sola vez.
+const minis = new Map()
+function miniFondo(bg) {
+  let s = minis.get(bg)
+  if (!s) { s = document.createElement('canvas'); s.width = 240; s.height = 300; const x = s.getContext('2d'); x.scale(0.24, 0.24); pintarFondo(x, bg, ANCHO, ALTO); minis.set(bg, s) }
+  return s
+}
+export function MiniFondo({ bg, px = 116 }) {
+  const cv = useRef()
+  useEffect(() => encola(() => { const c = cv.current; if (c) c.getContext('2d').drawImage(miniFondo(bg), 0, 30, 240, 180, 0, 0, c.width, c.height) }), [bg])
+  return <canvas ref={cv} width={px * 2} height={px * 1.5} aria-hidden="true" />
+}
+
 export function MiniRamo({ ramo, carta, px = 96, fondo = true }) {
   const cv = useRef(), clave = JSON.stringify(ramo) + (ramo.w.t === 'carta' ? carta?.fuente : '')
   useEffect(() => encola(() => {
     const c = cv.current; if (!c) return; const x = c.getContext('2d'), s = c.width / ANCHO
     x.setTransform(s, 0, 0, s, 0, 0); x.clearRect(0, 0, ANCHO, ALTO)
-    if (fondo) pintarFondo(x, ramo.bg, ANCHO, ALTO)
+    if (fondo) x.drawImage(miniFondo(ramo.bg), 0, 0, ANCHO, ALTO)
     pintarRamo(x, ramo, { carta })
   }), [clave])
   return <canvas ref={cv} width={px * 2} height={px * 2.5} style={{ width: px, height: px * 1.25 }} aria-hidden="true" />
