@@ -3,7 +3,7 @@ import { FLORES, FLOR, CLASES, COLORES } from '../arte/flores.js'
 import { PAPELES, TINTES, CINTAS, PAISAJES, LISOS, agregar, ordenar, especies, MAX } from '../arte/ramo.js'
 import { LETRAS, HOJAS, TINTAS, SOBRES, LACRES, ESTILOS_LACRE, ESTAMPILLAS, crearEnlace, FOTO_MAX, cartaPapel } from '../datos.js'
 import { Escena, Fondo, Flor, MiniRamo, MiniFondo, fotoRamo, bajar } from './Escena.jsx'
-import { Hoja, Sobre, Estampilla, Lacre, inicialDe } from './Papel.jsx'
+import { Hoja, MiniHoja, Sobre, Estampilla, Lacre, inicialDe } from './Papel.jsx'
 import { VISTA } from './Regalo.jsx'
 
 const Ico = ({ d }) => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
@@ -123,7 +123,7 @@ export default function Taller({ g, set, deshacer, rehacer, puede, onProbar }) {
             <div className="par"><label>Para<input id="para" maxLength={40} value={l.para} onChange={ev => L({ para: ev.target.value }, 'para')} autoComplete="off" /></label><label>De<input id="de" maxLength={40} value={l.de} onChange={ev => L({ de: ev.target.value }, 'de')} autoComplete="off" /></label></div>
             <label>Tu carta<textarea id="texto" rows={9} maxLength={3000} value={l.text} onChange={ev => L({ text: ev.target.value }, 'text')} placeholder="Escribe como le hablarías en persona." /></label>
             <Grupo t="Letra"><div className="chips letras">{Object.entries(LETRAS).map(([k, [t, f, s]]) => <button key={k} aria-pressed={l.letra === k} style={{ fontFamily: `"${f}"`, fontSize: Math.max(18, s * 0.85) }} onClick={() => L({ letra: k })}>{t}</button>)}</div></Grupo>
-            <Grupo t="Papel de carta"><div className="chips">{Object.entries(HOJAS).map(([k, t]) => <button key={k} aria-pressed={l.hoja === k} onClick={() => L({ hoja: k, tinta: k === 'noche' ? 'blanca' : l.tinta === 'blanca' && k !== 'kraft' ? 'azul' : l.tinta })}>{t}</button>)}</div></Grupo>
+            <Grupo t="Papel de carta"><div className="piezas hojas">{Object.entries(HOJAS).map(([k, t]) => <button key={k} aria-pressed={l.hoja === k} onClick={() => L({ hoja: k, tinta: k === 'noche' ? 'blanca' : l.tinta === 'blanca' && k !== 'kraft' ? 'azul' : l.tinta })}><MiniHoja tipo={k} ramo={b} /><span>{t}</span></button>)}</div></Grupo>
             {l.hoja !== 'noche' && <Grupo t="Tinta"><Colores t="Color de la tinta" lista={TINTAS} op={Object.keys(TINTAS).filter(k => k !== 'blanca' || l.hoja === 'kraft')} v={l.tinta} on={tinta => L({ tinta })} /></Grupo>}
             <label>Fecha<input id="fecha" maxLength={40} value={l.fecha} onChange={ev => L({ fecha: ev.target.value }, 'fecha')} autoComplete="off" /></label>
           </>}

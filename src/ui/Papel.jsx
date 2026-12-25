@@ -1,24 +1,33 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { LETRAS, TINTAS, SOBRES, LACRES } from '../datos.js'
 import { especies } from '../arte/ramo.js'
 import { tono } from '../arte/pincel.js'
 import { pintarEstampilla, pintarLacre, SELLO_W, SELLO_H } from '../arte/correo.js'
-import { Flor } from './Escena.jsx'
+import { pintarHoja, AIRE } from '../arte/papel.js'
 
 const letra = l => { const [, f, s, h] = LETRAS[l.letra]; return { fontFamily: `"${f}", serif`, fontSize: s, lineHeight: h } }
 
 export function Hoja({ l, ramo, ejemplo }) {
   const [, f, s, h] = LETRAS[l.letra], tinta = l.hoja === 'noche' ? (l.tinta === 'blanca' ? TINTAS.blanca[1] : '#f7e6b8') : l.tinta === 'blanca' && l.hoja !== 'kraft' ? '#8a8478' : TINTAS[l.tinta][1]
-  const flor = especies(ramo)[0]
+  const ren = Math.round(s * h), caja = useRef(), pliego = useRef(), cv = useRef(), flores = especies(ramo), clave = l.hoja + ren + flores.map(e => e.id + e.col)
+  useLayoutEffect(() => {
+    const pinta = () => {
+      const W = caja.current.offsetWidth, H = caja.current.offsetHeight, c = cv.current, d = Math.min(2, devicePixelRatio || 1, 8000 / H)
+      if (!W) return
+      c.width = Math.round((W + AIRE * 2) * d); c.height = Math.round((H + AIRE * 2) * d)
+      const x = c.getContext('2d'); x.scale(d, d); x.translate(AIRE, AIRE); pintarHoja(x, l.hoja, W, H, flores, { ren, x0: pliego.current.offsetLeft, y0: pliego.current.offsetTop })
+    }
+    pinta(); const ro = new ResizeObserver(pinta); ro.observe(caja.current); return () => ro.disconnect()
+  }, [clave])
   return (
-    <article className={'hoja ' + l.hoja} style={{ ...letra(l), color: tinta, '--ren': Math.round(s * h) + 'px' }}>
-      <div className="pliego" style={{ lineHeight: Math.round(s * h) + 'px' }}>
+    <article ref={caja} className="hoja" style={{ ...letra(l), color: tinta, '--ren': ren + 'px' }}>
+      <canvas ref={cv} className="papel" aria-hidden="true" />
+      <div ref={pliego} className="pliego" style={{ lineHeight: ren + 'px' }}>
         {l.fecha && <p className="fecha">{l.fecha}</p>}
         {(l.para || ejemplo) && <p>{l.para || 'Para quien sea'}:</p>}
         <div className={'texto' + (!l.text && ejemplo ? ' vacio' : '')}>{l.text || (ejemplo ? 'Aquí irá apareciendo tu carta mientras la escribes.' : '')}</div>
         {l.de && <p className="firma" style={{ fontFamily: `"${f}", serif` }}>{l.de}</p>}
       </div>
-      {flor && <span className="prensada"><Flor id={flor.id} col={flor.col} v={flor.v} px={92} /></span>}
     </article>
   )
 }
@@ -33,6 +42,11 @@ function Lienzo({ w, h, clave, pinta }) {
     return () => { vivo = false }
   }, [clave])
   return <canvas ref={cv} width={w * 2} height={h * 2} aria-hidden="true" />
+}
+// Muestra pequeña de un papel, para elegirlo.
+export function MiniHoja({ tipo, ramo }) {
+  const flores = especies(ramo)
+  return <Lienzo w={288} h={334} clave={tipo + flores.map(e => e.id + e.col)} pinta={x => { x.translate(AIRE, AIRE); pintarHoja(x, tipo, 200, 246, flores) }} />
 }
 export const inicialDe = l => [...l.de.trim()][0]?.toUpperCase()
 

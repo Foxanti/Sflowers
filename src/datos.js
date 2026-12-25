@@ -5,10 +5,10 @@ import { PAPELES, TINTES, CINTAS, FONDOS, MAX } from './arte/ramo.js'
 // Nombre, tipografía, tamaño e interlineado.
 export const LETRAS = {
   elegante: ['Cursiva', 'Italianno', 34, 1.08], caligrafia: ['Caligrafía', 'Great Vibes', 28, 1.4], clasica: ['Clásica', 'EB Garamond', 21, 1.6],
-  fina: ['Fina', 'Cormorant Garamond', 23, 1.48], editorial: ['Editorial', 'Playfair Display', 18.5, 1.75], sencilla: ['Tipo Arial', 'Arimo', 17.5, 1.75]
+  fina: ['Fina', 'Cormorant Garamond', 23, 1.48], editorial: ['Editorial', 'Playfair Display', 18.5, 1.75]
 }
 // Letras de antes: las cartas ya enviadas pasan a la más parecida.
-const LETRAS_VIEJAS = { aurora: 'elegante', manzana: 'elegante', cuaderno: 'clasica', marcador: 'sencilla' }
+const LETRAS_VIEJAS = { aurora: 'elegante', manzana: 'elegante', cuaderno: 'clasica', marcador: 'clasica', sencilla: 'clasica' }
 export const HOJAS = { crema: 'Crema', rayada: 'Rayada', cuadros: 'Cuadriculada', kraft: 'Kraft', aereo: 'Correo aéreo', noche: 'Noche' }
 export const TINTAS = { azul: ['Azul', '#26356f'], negra: ['Negra', '#2a2530'], vino: ['Vino', '#7d1834'], verde: ['Verde', '#1f5a40'], violeta: ['Violeta', '#5b3390'], blanca: ['Blanca', '#fdf6e6'] }
 export const SOBRES = { rojo: ['Rojo', '#c93443'], kraft: ['Kraft', '#cfa470'], blanco: ['Blanco', '#faf6ec'], rosa: ['Rosa', '#f0a3b4'], verde: ['Verde', '#2b6148'], azul: ['Azul', '#33508f'], lila: ['Lila', '#b79ad8'] }

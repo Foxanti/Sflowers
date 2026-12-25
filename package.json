@@ -10,7 +10,6 @@
   },
   "dependencies": {
     "@fontsource/alegreya-sans": "^6.0.0",
-    "@fontsource/arimo": "^6.0.0",
     "@fontsource/cormorant-garamond": "^6.0.0",
     "@fontsource/eb-garamond": "^6.0.0",
     "@fontsource/great-vibes": "^6.0.0",
