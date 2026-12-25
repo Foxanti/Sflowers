@@ -64,20 +64,6 @@ export function ordenar(items) {
 }
 const porCapas = L => [...L].sort((a, b) => CAPA[FLOR[a.id].clase] - CAPA[FLOR[b.id].clase] || (FLOR[a.id].clase === 'flor' ? a.y - b.y : 0))
 
-const ARMONIAS = [['rosa', 'palo', 'blanco', 'fucsia'], ['durazno', 'coral', 'crema', 'amarillo', 'naranja'], ['azul', 'celeste', 'blanco', 'lila'], ['morado', 'lila', 'rosa', 'blanco'], ['vino', 'palo', 'durazno', 'crema'], ['rojo', 'coral', 'palo', 'blanco'], ['amarillo', 'blanco', 'celeste', 'crema']]
-export function sorpresa() {
-  const uno = L => L[Math.floor(Math.random() * L.length)], pal = uno(ARMONIAS)
-  const de = (k, n) => {
-    const op = FLORES.filter(f => f.clase === k && (k === 'follaje' || f.col.some(c => pal.includes(c)))), out = []
-    while (out.length < n && op.length) out.push(...op.splice(Math.floor(Math.random() * op.length), 1))
-    return out.map(f => [f, k === 'follaje' ? f.col[0] : uno(f.col.filter(c => pal.includes(c)))])
-  }
-  let items = []
-  const pon = (L, n) => L.forEach(([f, c]) => { for (let i = 0; i < n(); i++) items = agregar(items, f.id, c, { rot: (Math.random() - 0.5) * 0.24 }) })
-  pon(de('follaje', 1), () => 4); pon(de('espiga', 1), () => 3); pon(de('relleno', 1), () => 3); pon(de('flor', 4), () => 3)
-  return { items: porCapas(items), w: { t: uno(Object.keys(PAPELES).filter(p => p !== 'cinta')), c: uno(Object.keys(TINTES)), r: uno(Object.keys(CINTAS)), rc: uno(Object.keys(TINTES)) } }
-}
-
 /* ---------- papeles ---------- */
 
 const poli = p => {
@@ -294,3 +280,10 @@ export function pintarFondo(c, bg, W, H) {
 // Significados sin repetir, en orden de aparición.
 export const especies = ramo => { const m = new Map(); for (const it of [...ramo.items].reverse()) { const e = m.get(it.id); if (e) e.n++; else m.set(it.id, { id: it.id, col: it.col, v: it.v, n: 1 }) } return [...m.values()].sort((a, b) => CAPA[FLOR[b.id].clase] - CAPA[FLOR[a.id].clase] || b.n - a.n) }
 
+// Miniatura de cada fondo, pintada una sola vez.
+const minis = new Map()
+export function miniFondo(bg) {
+  let s = minis.get(bg)
+  if (!s) { s = document.createElement('canvas'); s.width = 480; s.height = 600; const x = s.getContext('2d'); x.scale(0.48, 0.48); pintarFondo(x, bg, ANCHO, ALTO); minis.set(bg, s) }
+  return s
+}

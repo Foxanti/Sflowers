@@ -53,6 +53,7 @@ label{display:flex;flex-direction:column;gap:5px;font-weight:700}label input,lab
 .papeles{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px}
 .papeles button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px;border:0;border-radius:14px;background:none;font-size:15px;line-height:1.15}
 .papeles canvas{border-radius:10px}.papeles button[aria-pressed=true] canvas{outline:3px solid var(--rojo);outline-offset:2px}.papeles button[aria-pressed=true]{font-weight:700}
+.piezas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 10px}.piezas button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 6px;border:0;border-radius:12px;background:var(--suave);font-size:14.5px;line-height:1.15}.piezas canvas{width:100%;height:auto;max-width:88px}.piezas button[aria-pressed=true]{outline:3px solid var(--rojo);font-weight:700}
 .paisajes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px}
 .paisajes button{padding:0;border:0;background:none;text-align:left;border-radius:12px}.paisajes canvas{width:100%;height:auto;border-radius:12px;margin-bottom:6px}.paisajes button[aria-pressed=true]{font-weight:700}.paisajes button[aria-pressed=true] canvas{outline:3px solid var(--rojo);outline-offset:2px}
 .muestras{display:flex;flex-wrap:wrap;gap:2px}
@@ -61,11 +62,10 @@ label{display:flex;flex-direction:column;gap:5px;font-weight:700}label input,lab
 .muestra[aria-pressed=true]::before{box-shadow:inset 0 0 0 1px rgba(30,18,44,.22),0 0 0 3px #fff,0 0 0 6px var(--verde)}
 .barra .muestra{width:40px}
 .aviso{background:#fdeab4;padding:10px 14px;border-radius:10px}.liga{border:0;background:none;padding:0;text-decoration:underline;font-weight:700;min-height:28px}
-.acciones{display:grid;gap:10px}.acciones .claro,details .claro{box-shadow:inset 0 0 0 1.5px var(--linea)}
+.acciones{display:grid;gap:10px}.acciones .claro{box-shadow:inset 0 0 0 1.5px var(--linea)}
 .adjunto{display:flex;flex-direction:column;gap:7px}.adjunto input{padding:8px;background:var(--suave)}.adjunto small{color:var(--gris);font-weight:400}
 .foto-adjunta{display:flex;align-items:center;gap:12px;padding:8px;background:var(--suave);border-radius:12px}.foto-adjunta img{width:72px;height:72px;object-fit:cover;border-radius:8px}
 .nota{color:var(--gris)}
-details{border-top:1.5px solid var(--linea);padding-top:16px}summary{font-weight:700;cursor:pointer;min-height:32px}details>*+*{margin-top:12px}ol{padding-left:22px;margin-bottom:0}code{background:var(--suave);padding:1px 6px;border-radius:4px;font-size:15px}
 .vista-carta{flex:1;overflow:auto;display:grid;place-items:center;padding:20px}
 
 /* Carta */
@@ -96,10 +96,9 @@ details{border-top:1.5px solid var(--linea);padding-top:16px}summary{font-weight
 .direccion{position:absolute;left:12%;right:8%;bottom:16%;text-align:left;font-size:clamp(34px,9vw,56px);line-height:1.15;color:var(--tinta);overflow-wrap:anywhere}
 .sobre .direccion,.sobre .matasello{color:var(--tinta)}
 .direccion small{display:block;font-size:.55em}
-.estampilla{position:absolute;right:5%;top:7%;padding:6px;background:radial-gradient(circle at 5px 5px,transparent 3px,#fffdf6 3.4px) -5px -5px/10px 10px;transform:rotate(3deg)}
-.estampilla span{display:grid;place-items:center;width:78px;height:88px;background:#cfe3d2;overflow:hidden}
-.estampilla svg{width:68px;height:68px}.estampilla-inicial span{background:#fff3df}.sello-inicial{font-family:"Yeseva One",serif;font-size:48px;color:var(--rojo)}
-.matasello{position:absolute;right:20%;top:11%;width:30%;opacity:.55}
+.estampilla{position:absolute;right:4.5%;top:6%;width:22%;transform:rotate(3deg);filter:drop-shadow(0 1px 2px rgba(30,18,44,.35))}
+.estampilla canvas{width:100%;height:auto}
+.sobre .matasello{position:absolute;right:16%;top:9%;width:43%;opacity:.8;transform:rotate(-7deg)}
 .interior,.papelito,.lado,.abajo,.solapa,.s-fuera,.s-dentro{position:absolute;inset:0}
 .interior{background:var(--soo);border-radius:6px;box-shadow:0 20px 44px rgba(30,18,44,.34)}
 .papelito{inset:7% 5% 6%;background:#fffaf0;border-radius:3px;transition:transform .8s .45s cubic-bezier(.3,0,.2,1)}
@@ -111,7 +110,7 @@ details{border-top:1.5px solid var(--linea);padding-top:16px}summary{font-weight
 .s-fuera,.s-dentro{clip-path:polygon(0 0,100% 0,54% 60%,50% 62.5%,46% 60%);backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .s-fuera{background:linear-gradient(180deg,var(--sc),var(--s) 45%,var(--so))}.s-dentro{clip-path:polygon(0 100%,100% 100%,54% 40%,50% 37.5%,46% 40%);background:var(--soo);transform:rotateX(180deg)}
 .p2 .solapa{transform:perspective(1400px) rotateX(180deg);z-index:1}
-.lacre{position:absolute;left:50%;top:60%;width:21%;translate:-50% -50%;padding:0;border:0;background:none;filter:drop-shadow(0 4px 5px rgba(30,18,44,.45));transition:.35s;border-radius:50%}
+.lacre{position:absolute;left:50%;top:60%;width:27%;translate:-50% -50%;padding:0;border:0;background:none;transition:.35s;border-radius:50%}.lacre canvas{width:100%;height:auto}
 .p1 .lacre:hover{scale:1.07}.p1 .lacre{animation:late 1.8s 1.2s ease-in-out infinite}@keyframes late{50%{scale:1.06}}
 .p2 .lacre{scale:1.5;opacity:0}
 .pista{font-family:"Yeseva One",serif;font-size:23px;text-align:center;color:var(--verde);background:#fff;padding:10px 24px;border-radius:26px;box-shadow:0 4px 16px rgba(30,18,44,.22);transition:opacity .3s}.p2+.pista{opacity:0}
@@ -147,7 +146,7 @@ details{border-top:1.5px solid var(--linea);padding-top:16px}summary{font-weight
   .mesa.en-carta .vista-carta{place-items:start center;padding:62px 18px 20px}
   .barra{padding:2px 8px 10px;gap:6px;min-height:56px}.barra .fila{gap:5px;flex-wrap:nowrap}.barra .boton{padding:6px 14px}.barra .ico{width:40px;height:44px;border-radius:14px}
   .barra .muestras{flex-wrap:nowrap;max-width:100%;padding:1px 6px}.barra .muestra{width:38px}
-  .mesa .sobre{width:min(300px,86%)}.mesa .sobre-zona{gap:14px;padding:56px 12px 10px}.mesa .estampilla{scale:.62;transform-origin:100% 0;right:4%}.mesa .direccion{font-size:32px}
+  .mesa .sobre{width:min(300px,86%)}.mesa .sobre-zona{gap:14px;padding:56px 12px 10px}.mesa .direccion{font-size:32px}
   nav button{min-height:50px;padding:0 2px;font-size:15.5px}nav button[aria-current]{font-size:16px}.cuerpo{padding:18px 16px calc(24px + env(safe-area-inset-bottom,0px))}  .flores{grid-template-columns:repeat(3,minmax(0,1fr))}
   .dos{grid-template-columns:minmax(0,1fr)}.lado-ramo{position:relative;height:min(92dvh,132vw);padding:14px 4px 0}.lado-carta{min-height:0;padding:22px 16px 64px}
   .hoja{padding:30px 26px 48px}.hoja.rayada{padding-left:40px}.hoja.aereo{padding:26px 20px 44px}

@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { FLORES, FLOR, CLASES, COLORES } from '../arte/flores.js'
-import { PAPELES, TINTES, CINTAS, PAISAJES, LISOS, sorpresa, agregar, ordenar, especies, MAX } from '../arte/ramo.js'
-import { LETRAS, HOJAS, TINTAS, SOBRES, LACRES, ESTILOS_LACRE, ESTAMPILLAS, cifrar, compacto, cartaPapel } from '../datos.js'
+import { PAPELES, TINTES, CINTAS, PAISAJES, LISOS, agregar, ordenar, especies, MAX } from '../arte/ramo.js'
+import { LETRAS, HOJAS, TINTAS, SOBRES, LACRES, ESTILOS_LACRE, ESTAMPILLAS, cifrar, cartaPapel } from '../datos.js'
 import { Escena, Fondo, Flor, MiniRamo, MiniFondo, fotoRamo, bajar } from './Escena.jsx'
-import { Hoja, Sobre } from './Papel.jsx'
+import { Hoja, Sobre, Estampilla, Lacre, inicialDe } from './Papel.jsx'
 import { VISTA } from './Regalo.jsx'
 
 const Ico = ({ d }) => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
@@ -21,18 +21,12 @@ const Grupo = ({ t, children }) => <section className="grupo"><h3>{t}</h3>{child
 const PASOS = { flores: 'Flores', envoltorio: 'Envoltorio', fondo: 'Fondo', carta: 'Carta', enviar: 'Enviar' }
 const sin = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
-export default function Taller({ g, set, deshacer, rehacer, puede, onProbar, duenio }) {
+export default function Taller({ g, set, deshacer, rehacer, puede, onProbar }) {
   const [paso, setPaso] = useState('flores'), [sel, setSel] = useState(-1), [clase, setClase] = useState('todas'), [busca, setBusca] = useState(''), [aviso, setAviso] = useState(''), [colDe, setColDe] = useState({})
-  const [foto, setFoto] = useState(null), [fotoUrl, setFotoUrl] = useState('')
+  const [foto, setFoto] = useState(null)
   const panel = useRef(), { b, l, e } = g, carta = useMemo(() => cartaPapel(l), [l.text, l.letra]), it = b.items[sel]
   useEffect(() => { panel.current.scrollTop = 0; setSel(-1); setAviso('') }, [paso])
   useEffect(() => { if (sel >= b.items.length) setSel(-1) }, [b.items.length])
-  useEffect(() => {
-    if (!foto) { setFotoUrl(''); return }
-    const url = URL.createObjectURL(foto)
-    setFotoUrl(url)
-    return () => URL.revokeObjectURL(url)
-  }, [foto])
 
   const B = (x, tag) => set(p => ({ ...p, b: { ...p.b, ...(typeof x === 'function' ? x(p.b) : x) } }), tag)
   const W = x => B(p => ({ w: { ...p.w, ...x } })), L = (x, tag) => set(p => ({ ...p, l: { ...p.l, ...x } }), tag), E = x => set(p => ({ ...p, e: { ...p.e, ...x } }))
@@ -104,7 +98,7 @@ export default function Taller({ g, set, deshacer, rehacer, puede, onProbar, due
           {it ? <>
             <Colores t={`Color de ${FLOR[it.id].n}`} lista={COLORES} op={FLOR[it.id].col} v={it.col} on={k => { cambia({ col: k }); setColDe(c => ({ ...c, [it.id]: k })) }} />
             <div className="fila"><Boton i="menos" t="Más pequeña" onClick={() => cambia({ s: Math.max(0.5, it.s - 0.08) }, 'tam')} /><Boton i="mas" t="Más grande" onClick={() => cambia({ s: Math.min(1.6, it.s + 0.08) }, 'tam')} /><Boton i="izq" t="Girar a la izquierda" onClick={() => cambia({ rot: (it.rot - 0.15) % 6.283 }, 'giro')} /><Boton i="der" t="Girar a la derecha" onClick={() => cambia({ rot: (it.rot + 0.15) % 6.283 }, 'giro')} /><Boton i="frente" t="Traer adelante" onClick={() => capa(1)} /><Boton i="fondo" t="Mandar atrás" onClick={() => capa(-1)} /><Boton i="copia" t="Duplicar" onClick={duplica} /><Boton i="borra" t="Quitar" onClick={quita} /></div>
-          </> : <div className="fila"><button className="boton claro" onClick={() => B(sorpresa())}>Sorpréndeme</button><button className="boton claro" disabled={!b.items.length} onClick={() => B(p => ({ items: ordenar(p.items) }))}>Acomodar</button><button className="boton claro" disabled={!b.items.length} onClick={() => B({ items: [] })}>Vaciar</button></div>}
+          </> : <div className="fila"><button className="boton claro" disabled={!b.items.length} onClick={() => B(p => ({ items: ordenar(p.items) }))}>Acomodar</button><button className="boton claro" disabled={!b.items.length} onClick={() => B({ items: [] })}>Vaciar</button></div>}
         </div>}
       </div>
 
@@ -144,25 +138,20 @@ export default function Taller({ g, set, deshacer, rehacer, puede, onProbar, due
 
           {paso === 'enviar' && <>
             <Grupo t="Sobre"><Colores t="Color del sobre" lista={SOBRES} op={Object.keys(SOBRES)} v={e.c} on={c => E({ c })} /></Grupo>
-            <Grupo t="Estampilla"><div className="chips">{Object.entries(ESTAMPILLAS).map(([k, t]) => <button key={k} aria-pressed={(e.estampilla || 'ramo') === k} onClick={() => E({ estampilla: k })}>{t}</button>)}</div></Grupo>
-            <Grupo t="Sello de lacre"><Colores t="Color del sello" lista={LACRES} op={Object.keys(LACRES)} v={e.s} on={s => E({ s })} /><div className="chips">{Object.entries(ESTILOS_LACRE).map(([k, t]) => <button key={k} aria-pressed={(e.lacre || 'clásico') === k} onClick={() => E({ lacre: k })}>{t}</button>)}</div></Grupo>
+            <Grupo t="Estampilla"><div className="piezas">{Object.entries(ESTAMPILLAS).map(([k, t]) => <button key={k} aria-pressed={(e.estampilla || 'ramo') === k} onClick={() => E({ estampilla: k })}><Estampilla g={g} tipo={k} /><span>{t}</span></button>)}</div></Grupo>
+            <Grupo t="Sello de lacre"><Colores t="Color del sello" lista={LACRES} op={Object.keys(LACRES)} v={e.s} on={s => E({ s })} /><div className="piezas">{Object.entries(ESTILOS_LACRE).map(([k, t]) => <button key={k} aria-pressed={(e.lacre || 'clásico') === k} onClick={() => E({ lacre: k })}><Lacre color={e.s} estilo={k} inicial={inicialDe(l)} /><span>{t}</span></button>)}</div></Grupo>
             {!l.text.trim() && <p className="aviso">Todavía no has escrito la carta. <button className="liga" onClick={() => setPaso('carta')}>Escribirla</button></p>}
             <div className="acciones">
               <button className="boton" onClick={onProbar}>Ver cómo le llegará</button>
               {VISTA ? <p>Esta es una vista previa. Los botones para mandar el enlace y bajar la foto aparecen cuando la página está en Netlify.</p> : <>
                 <button className="boton claro" onClick={copiar}>Copiar el enlace</button>
                 <label className="adjunto"><span>Adjuntar foto <small>(opcional)</small></span><input type="file" accept="image/*" onChange={adjuntar} /></label>
-                {fotoUrl && <div className="foto-adjunta"><img src={fotoUrl} alt="Vista previa de la foto adjunta" /><button type="button" className="liga" onClick={() => { setFoto(null); set(p => ({ ...p, p: null })) }}>Quitar foto</button></div>}
+                {g.p?.foto && <div className="foto-adjunta"><img src={g.p.foto} alt="Vista previa de la foto adjunta" /><button type="button" className="liga" onClick={() => { setFoto(null); set(p => ({ ...p, p: null })) }}>Quitar foto</button></div>}
                 <button className="boton claro" onClick={compartir}>Compartir</button>
                 <button className="boton claro" onClick={async () => bajar(await fotoRamo(b, carta), 'ramo.png')}>Guardar foto del ramo</button></>}
               {aviso && <p className="aviso" role="status">{aviso}</p>}
             </div>
             {!VISTA && <p className="nota">El ramo y la carta viajan dentro del enlace. Quien tenga el enlace puede leerla.</p>}
-            {duenio && !VISTA && <details><summary>Que tu página abra directo en esta carta</summary>
-              <p>Así mandas la dirección corta de Netlify, sin el enlace largo.</p>
-              <ol><li>Descarga este archivo.</li><li>Ponlo en la carpeta de la página, en lugar del <code>regalo.json</code> que ya está ahí.</li><li>Vuelve a subir la carpeta a Netlify.</li></ol>
-              <button className="boton claro" onClick={() => bajar(new Blob([JSON.stringify(compacto(g), null, 1)], { type: 'application/json' }), 'regalo.json')}>Descargar regalo.json</button>
-              <p>Para volver a este taller, agrega <code>?taller</code> al final de tu dirección.</p></details>}
           </>}
         </div>
       </div>

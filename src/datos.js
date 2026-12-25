@@ -9,12 +9,12 @@ export const LETRAS = {
 export const HOJAS = { crema: 'Crema', rayada: 'Rayada', cuadros: 'Cuadriculada', kraft: 'Kraft', aereo: 'Correo aéreo', noche: 'Noche' }
 export const TINTAS = { azul: ['Azul', '#26356f'], negra: ['Negra', '#2a2530'], vino: ['Vino', '#7d1834'], verde: ['Verde', '#1f5a40'], violeta: ['Violeta', '#5b3390'], blanca: ['Blanca', '#fdf6e6'] }
 export const SOBRES = { rojo: ['Rojo', '#c93443'], kraft: ['Kraft', '#cfa470'], blanco: ['Blanco', '#faf6ec'], rosa: ['Rosa', '#f0a3b4'], verde: ['Verde', '#2b6148'], azul: ['Azul', '#33508f'], lila: ['Lila', '#b79ad8'] }
-export const LACRES = { rojo: ['Rojo', '#a8182c'], dorado: ['Dorado', '#c08a2b'], verde: ['Verde', '#1d5540'], morado: ['Morado', '#5e3389'], rosa: ['Rosa', '#d6587c'] }
+export const LACRES = { rojo: ['Rojo', '#a8182c'], dorado: ['Dorado', '#c08a2b'], verde: ['Verde', '#1d5540'], morado: ['Morado', '#5e3389'], rosa: ['Rosa', '#d6587c'], azul: ['Azul', '#2c4a94'], cobre: ['Cobre', '#a8593a'], perla: ['Perla', '#d9cdbb'] }
 export const ESTILOS_LACRE = {
-  clásico: 'Inicial', corazón: 'Corazón', estrella: 'Estrella', floral: 'Flor', real: 'Sello real'
+  clásico: 'Inicial', corazón: 'Corazón', estrella: 'Estrella', floral: 'Rosa', real: 'Corona', mariposa: 'Mariposa', luna: 'Luna'
 }
 export const ESTAMPILLAS = {
-  ramo: 'Ramo', corazón: 'Corazón', sol: 'Sol', inicial: 'Inicial', estrella: 'Estrella'
+  ramo: 'Tu ramo', paisaje: 'Tu paisaje', corazón: 'Corazón', inicial: 'Inicial', sol: 'Sol', estrella: 'Estrella fugaz', mariposa: 'Mariposa', colibri: 'Colibrí'
 }
 
 export const hoy = () => new Date().toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' })

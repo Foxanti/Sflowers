@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { pintarRamo, pintarFondo, tocar, bajada, FONDOS, ANCHO, ALTO } from '../arte/ramo.js'
+import { pintarRamo, pintarFondo, tocar, bajada, miniFondo, FONDOS, ANCHO, ALTO } from '../arte/ramo.js'
 import { sprite } from '../arte/flores.js'
 
 const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -80,16 +80,9 @@ export function Flor({ id, col, v = 0, px = 72, ...r }) {
   return <canvas ref={cv} width={px * 2} height={px * 2} style={{ width: px, height: px }} aria-hidden="true" {...r} />
 }
 
-// Miniatura de cada fondo, pintada una sola vez.
-const minis = new Map()
-function miniFondo(bg) {
-  let s = minis.get(bg)
-  if (!s) { s = document.createElement('canvas'); s.width = 240; s.height = 300; const x = s.getContext('2d'); x.scale(0.24, 0.24); pintarFondo(x, bg, ANCHO, ALTO); minis.set(bg, s) }
-  return s
-}
 export function MiniFondo({ bg, px = 116 }) {
   const cv = useRef()
-  useEffect(() => encola(() => { const c = cv.current; if (c) c.getContext('2d').drawImage(miniFondo(bg), 0, 30, 240, 180, 0, 0, c.width, c.height) }), [bg])
+  useEffect(() => encola(() => { const c = cv.current; if (c) c.getContext('2d').drawImage(miniFondo(bg), 0, 60, 480, 360, 0, 0, c.width, c.height) }), [bg])
   return <canvas ref={cv} width={px * 2} height={px * 1.5} aria-hidden="true" />
 }
 
