@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { FLORES, FLOR, CLASES, COLORES } from '../arte/flores.js'
 import { PAPELES, TINTES, CINTAS, PAISAJES, LISOS, agregar, ordenar, especies, MAX } from '../arte/ramo.js'
-import { LETRAS, HOJAS, TINTAS, SOBRES, LACRES, ESTILOS_LACRE, ESTAMPILLAS, cifrar, cartaPapel } from '../datos.js'
+import { LETRAS, HOJAS, TINTAS, SOBRES, LACRES, ESTILOS_LACRE, ESTAMPILLAS, crearEnlace, FOTO_MAX, cartaPapel } from '../datos.js'
 import { Escena, Fondo, Flor, MiniRamo, MiniFondo, fotoRamo, bajar } from './Escena.jsx'
 import { Hoja, Sobre, Estampilla, Lacre, inicialDe } from './Papel.jsx'
 import { VISTA } from './Regalo.jsx'
@@ -23,7 +23,6 @@ const sin = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(
 
 export default function Taller({ g, set, deshacer, rehacer, puede, onProbar }) {
   const [paso, setPaso] = useState('flores'), [sel, setSel] = useState(-1), [clase, setClase] = useState('todas'), [busca, setBusca] = useState(''), [aviso, setAviso] = useState(''), [colDe, setColDe] = useState({})
-  const [foto, setFoto] = useState(null)
   const panel = useRef(), { b, l, e } = g, carta = useMemo(() => cartaPapel(l), [l.text, l.letra]), it = b.items[sel]
   useEffect(() => { panel.current.scrollTop = 0; setSel(-1); setAviso('') }, [paso])
   useEffect(() => { if (sel >= b.items.length) setSel(-1) }, [b.items.length])
@@ -48,9 +47,11 @@ export default function Taller({ g, set, deshacer, rehacer, puede, onProbar }) {
   const siguiente = id => { const n = b.items.map((x, i) => (x.id === id ? i : -1)).filter(i => i >= 0); setSel(n[(n.indexOf(sel) + 1) % n.length]) }
 
   const q = sin(busca.trim()), visibles = FLORES.filter(f => (clase === 'todas' || f.clase === clase) && (!q || sin(f.n + ' ' + f.lat).includes(q)))
-  const enlace = () => location.origin + location.pathname + '#r=' + cifrar(g)
-  const mensaje = () => `${l.para ? l.para + ', te' : 'Te'} mandé flores y una carta. Ábrela aquí: `
-  const copiar = async () => { try { await navigator.clipboard.writeText(enlace()); setAviso('Enlace copiado. Pégalo en el chat de quien quieras.') } catch { setAviso('El navegador no dejó copiar. Usa el botón de compartir.') } }
+  // El enlace vale mientras no cambie nada; si editas, hay que crear otro.
+  const [enlace, setEnlace] = useState(null), [creando, setCreando] = useState(false), listo = enlace?.g === g ? enlace.url : ''
+  const crear = async () => { setCreando(true); setAviso(''); try { setEnlace({ g, url: await crearEnlace(g) }) } catch (error) { setAviso(error.message) } setCreando(false) }
+  const mensaje = () => `${l.para ? l.para + ', te' : 'Te'} mandé flores y una carta. Ábrela aquí:`
+  const copiar = async () => { try { await navigator.clipboard.writeText(listo); setAviso('Enlace copiado. Pégalo en el chat de quien quieras.') } catch { setAviso('El navegador no dejó copiar. Mantén presionado el enlace para copiarlo.') } }
   const adjuntar = ev => {
     const archivo = ev.target.files?.[0]
     if (!archivo) return
@@ -59,29 +60,20 @@ export default function Taller({ g, set, deshacer, rehacer, puede, onProbar }) {
     const img = new Image()
     const url = URL.createObjectURL(archivo)
     img.onload = () => {
-      const max = 900, escala = Math.min(1, max / Math.max(img.width, img.height))
-      const c = document.createElement('canvas')
-      c.width = Math.round(img.width * escala); c.height = Math.round(img.height * escala)
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height)
-      c.toBlob(blob => {
-        if (!blob) return
-        setFoto(new File([blob], 'foto-carta.jpg', { type: 'image/jpeg' }))
-        set(p => ({ ...p, p: { foto: c.toDataURL('image/jpeg', 0.76) } }))
-      }, 'image/jpeg', 0.76)
       URL.revokeObjectURL(url)
+      const escala = Math.min(1, 1400 / Math.max(img.width, img.height)), c = document.createElement('canvas')
+      c.width = Math.round(img.width * escala); c.height = Math.round(img.height * escala)
+      const x = c.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height)
+      let dato
+      for (const calidad of [0.84, 0.7, 0.5]) { dato = c.toDataURL('image/jpeg', calidad); if (dato.length < FOTO_MAX) break }
+      if (dato.length >= FOTO_MAX) { setAviso('Esa foto pesa demasiado. Prueba con otra.'); return }
+      setAviso(''); set(p => ({ ...p, p: { foto: dato } }))
     }
     img.onerror = () => { URL.revokeObjectURL(url); setAviso('No se pudo leer esa imagen.') }
     img.src = url
   }
   const compartir = async () => {
-    if (!navigator.share) { await copiar(); return }
-    const datos = { title: 'Una carta para ti', text: mensaje(), url: enlace() }
-    if (foto) {
-      try {
-        if (navigator.canShare && navigator.canShare({ files: [foto] })) datos.files = [foto]
-      } catch { /* compartir sin archivo */ }
-    }
-    try { await navigator.share(datos) } catch (error) { if (error.name !== 'AbortError') setAviso('El navegador no pudo abrir las opciones para compartir.') }
+    try { await navigator.share({ title: 'Una carta para ti', text: mensaje(), url: listo }) } catch (error) { if (error.name !== 'AbortError') setAviso('El navegador no pudo abrir las opciones para compartir. Copia el enlace.') }
   }
 
   return (
@@ -142,16 +134,17 @@ export default function Taller({ g, set, deshacer, rehacer, puede, onProbar }) {
             <Grupo t="Sello de lacre"><Colores t="Color del sello" lista={LACRES} op={Object.keys(LACRES)} v={e.s} on={s => E({ s })} /><div className="piezas">{Object.entries(ESTILOS_LACRE).map(([k, t]) => <button key={k} aria-pressed={(e.lacre || 'clásico') === k} onClick={() => E({ lacre: k })}><Lacre color={e.s} estilo={k} inicial={inicialDe(l)} /><span>{t}</span></button>)}</div></Grupo>
             {!l.text.trim() && <p className="aviso">Todavía no has escrito la carta. <button className="liga" onClick={() => setPaso('carta')}>Escribirla</button></p>}
             <div className="acciones">
-              <button className="boton" onClick={onProbar}>Ver cómo le llegará</button>
+              <button className="boton claro" onClick={onProbar}>Ver cómo le llegará</button>
               {VISTA ? <p>Esta es una vista previa. Los botones para mandar el enlace y bajar la foto aparecen cuando la página está en Netlify.</p> : <>
-                <button className="boton claro" onClick={copiar}>Copiar el enlace</button>
                 <label className="adjunto"><span>Adjuntar foto <small>(opcional)</small></span><input type="file" accept="image/*" onChange={adjuntar} /></label>
-                {g.p?.foto && <div className="foto-adjunta"><img src={g.p.foto} alt="Vista previa de la foto adjunta" /><button type="button" className="liga" onClick={() => { setFoto(null); set(p => ({ ...p, p: null })) }}>Quitar foto</button></div>}
-                <button className="boton claro" onClick={compartir}>Compartir</button>
+                {g.p?.foto && <div className="foto-adjunta"><img src={g.p.foto} alt="Vista previa de la foto adjunta" /><button type="button" className="liga" onClick={() => { set(p => ({ ...p, p: null })) }}>Quitar foto</button></div>}
+                {!listo ? <button className="boton" onClick={crear} disabled={creando}>{creando ? 'Creando el enlace…' : enlace ? 'Crear enlace con los cambios' : 'Crear enlace para mandar'}</button> : <div className="enlace">
+                  <b>Tu carta está lista</b><a href={listo} target="_blank" rel="noreferrer">{listo.length > 90 ? listo.slice(0, 60) + '…' : listo}</a>
+                  <div className="fila"><button className="boton" onClick={copiar}>Copiar enlace</button>{navigator.share && <button className="boton claro" onClick={compartir}>Compartir</button>}</div></div>}
                 <button className="boton claro" onClick={async () => bajar(await fotoRamo(b, carta), 'ramo.png')}>Guardar foto del ramo</button></>}
               {aviso && <p className="aviso" role="status">{aviso}</p>}
             </div>
-            {!VISTA && <p className="nota">El ramo y la carta viajan dentro del enlace. Quien tenga el enlace puede leerla.</p>}
+            {!VISTA && <p className="nota">Al crear el enlace, la carta y la foto se guardan en esta página. Quien tenga el enlace puede verlas.</p>}
           </>}
         </div>
       </div>

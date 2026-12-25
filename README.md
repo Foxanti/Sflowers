@@ -1,6 +1,6 @@
 # Carta en flor
 
-Un taller para armar ramos y mandarlos dentro de una carta. React y Vite, sin servidor ni base de datos: el ramo y la carta viajan dentro del enlace.
+Un taller para armar ramos y mandarlos dentro de una carta. React y Vite. Las cartas y sus fotos se guardan en Netlify (Functions y Blobs) y cada una tiene un enlace corto.
 
     npm install
     npm run dev      # probar en tu computadora
@@ -8,8 +8,12 @@ Un taller para armar ramos y mandarlos dentro de una carta. React y Vite, sin se
 
 ## Subirlo a Netlify
 
-- Desde GitHub: importa el repositorio en Netlify. `netlify.toml` ya trae la configuración.
-- A mano: arrastra la carpeta `dist` a https://app.netlify.com/drop
+Importa este repositorio desde Netlify. `netlify.toml` ya trae la configuración y no hay que crear ninguna clave.
+Arrastrar solo la carpeta `dist` no alcanza: así no se suben las funciones que guardan las cartas.
+
+Para borrar una carta: en Netlify, abre el sitio, entra a Blobs, almacén `cartas`, y borra la clave que aparece al final de su enlace.
+
+En tu computadora, `npm run dev` guarda las cartas de prueba en la carpeta `.netlify`, que no se sube.
 
 ## Dónde está cada cosa
 
@@ -18,3 +22,4 @@ Un taller para armar ramos y mandarlos dentro de una carta. React y Vite, sin se
 - `src/arte/ramo.js`: envoltorios, cintas y colores lisos
 - `src/arte/correo.js`: estampillas y sellos de lacre
 - `src/datos.js`: letras, papeles, sobres, colores de lacre y nombres de las estampillas
+- `netlify/functions`: guardar y leer cartas

@@ -25,6 +25,8 @@ export const nuevo = (l = {}) => ({
   p: null
 })
 
+export const FOTO_MAX = 1_400_000
+
 const una = (v, lista, def) => (typeof v === 'string' && Object.hasOwn(lista, v) ? v : def)
 const num = (v, a, b, d) => (Number.isFinite(+v) ? Math.min(b, Math.max(a, +v)) : d)
 const txt = (v, n) => String(v ?? '').slice(0, n)
@@ -47,11 +49,31 @@ export function limpiar(g) {
       lacre: una(g.e?.lacre, ESTILOS_LACRE, 'clásico'),
       estampilla: una(g.e?.estampilla, ESTAMPILLAS, 'ramo')
     },
-    p: typeof g.p?.foto === 'string' && g.p.foto.startsWith('data:image/') ? { foto: g.p.foto.slice(0, 500000) } : null
+    p: typeof g.p?.foto === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(g.p.foto) && g.p.foto.length < FOTO_MAX ? { foto: g.p.foto } : null
   }
 }
 export const compacto = g => ({ ...g, b: { ...g.b, items: g.b.items.map(i => [i.id, i.col, Math.round(i.x), Math.round(i.y), Math.round(i.s * 100), Math.round(i.rot * 100), i.v]) } })
-export const cifrar = g => LZ.compressToEncodedURIComponent(JSON.stringify(compacto(g)))
+
+// Guarda la carta en el sitio y devuelve su enlace corto.
+export async function crearEnlace(g) {
+  const base = location.origin + location.pathname
+  try {
+    const r = await fetch('/api/cartas', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(compacto(g)) })
+    if (r.status === 201) { const { id } = await r.json(); return `${base}?c=${id}` }
+    if (r.status === 429) throw new Error('Has creado muchos enlaces seguidos. Espera un minuto y vuelve a intentarlo.')
+    if (![404, 405, 501].includes(r.status)) throw new Error('No se pudo guardar la carta. Vuelve a intentarlo.')
+  } catch (e) { if (!(e instanceof TypeError) && !(e instanceof SyntaxError)) throw e; if (!navigator.onLine) throw new Error('No hay conexión a internet.') }
+  // Si el sitio no puede guardar cartas, sin foto todavía cabe todo dentro del enlace.
+  if (g.p) throw new Error('No se pudo guardar la foto. Vuelve a intentarlo, o quítala para mandar solo la carta.')
+  return `${base}#r=${LZ.compressToEncodedURIComponent(JSON.stringify(compacto(g)))}`
+}
+// null: esa carta no existe. Si falla la conexión, lanza un error.
+export async function traerCarta(id) {
+  const r = await fetch('/api/cartas/' + encodeURIComponent(id))
+  if (r.status === 404) return null
+  if (!r.ok) throw new Error('carta')
+  return limpiar(await r.json())
+}
 export const descifrar = s => { try { return limpiar(JSON.parse(LZ.decompressFromEncodedURIComponent(s))) } catch { return null } }
 
 const CLAVE = 'carta-en-flor'
