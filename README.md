@@ -1,4 +1,4 @@
-# Carta en flor
+# Flores bonitas :3
 
 Un taller para armar ramos y mandarlos dentro de una carta. React y Vite. Las cartas y sus fotos se guardan en Netlify (Functions y Blobs) y cada una tiene un enlace corto.
 

@@ -5,7 +5,7 @@ import { tono } from '../arte/pincel.js'
 import { pintarEstampilla, pintarLacre, SELLO_W, SELLO_H } from '../arte/correo.js'
 import { Flor } from './Escena.jsx'
 
-const letra = l => { const [, f, s, h] = LETRAS[l.letra]; return { fontFamily: `"${f}", cursive`, fontSize: s, lineHeight: h } }
+const letra = l => { const [, f, s, h] = LETRAS[l.letra]; return { fontFamily: `"${f}", serif`, fontSize: s, lineHeight: h } }
 
 export function Hoja({ l, ramo, ejemplo }) {
   const [, f, s, h] = LETRAS[l.letra], tinta = l.hoja === 'noche' ? (l.tinta === 'blanca' ? TINTAS.blanca[1] : '#f7e6b8') : l.tinta === 'blanca' && l.hoja !== 'kraft' ? '#8a8478' : TINTAS[l.tinta][1]
@@ -16,7 +16,7 @@ export function Hoja({ l, ramo, ejemplo }) {
         {l.fecha && <p className="fecha">{l.fecha}</p>}
         {(l.para || ejemplo) && <p>{l.para || 'Para quien sea'}:</p>}
         <div className={'texto' + (!l.text && ejemplo ? ' vacio' : '')}>{l.text || (ejemplo ? 'Aquí irá apareciendo tu carta mientras la escribes.' : '')}</div>
-        {l.de && <p className="firma" style={{ fontFamily: `"${f}", cursive` }}>{l.de}</p>}
+        {l.de && <p className="firma" style={{ fontFamily: `"${f}", serif` }}>{l.de}</p>}
       </div>
       {flor && <span className="prensada"><Flor id={flor.id} col={flor.col} v={flor.v} px={92} /></span>}
     </article>
@@ -51,7 +51,7 @@ const Matasellos = ({ fecha }) => (
     <defs><path id="mt-a" d="M14 48a34 34 0 0 1 68 0" /><path id="mt-b" d="M9 48a39 39 0 0 0 78 0" /></defs>
     <g fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="48" cy="48" r="45" /><circle cx="48" cy="48" r="42" strokeWidth=".8" /><circle cx="48" cy="48" r="28" />
       {[18, 30, 42, 54, 66, 78].map(y => <path key={y} strokeWidth="2.4" d={`M${98 - Math.abs(48 - y) * 0.16} ${y}q16-9 32 0t32 0t32 0t32 0`} />)}</g>
-    <g fill="currentColor" fontFamily="Alegreya Sans, sans-serif" fontWeight="700" fontSize="10.5" textAnchor="middle"><text letterSpacing="1"><textPath href="#mt-a" startOffset="50%">CARTA EN FLOR</textPath></text><text letterSpacing="1"><textPath href="#mt-b" startOffset="50%">CON CARIÑO</textPath></text></g>
+    <g fill="currentColor" fontFamily="Alegreya Sans, sans-serif" fontWeight="700" fontSize="10.5" textAnchor="middle"><text letterSpacing="1"><textPath href="#mt-a" startOffset="50%">FLORES BONITAS</textPath></text><text letterSpacing="1"><textPath href="#mt-b" startOffset="50%">CON CARIÑO</textPath></text></g>
     <g fill="currentColor" fontFamily="Alegreya Sans, sans-serif" fontWeight="700" textAnchor="middle">{sello3(fecha).map((t, i) => <text key={i} x="48" y={[39, 53, 65][i]} fontSize={[11, 14, 11][i]}>{t}</text>)}</g>
   </svg>
 )
@@ -69,7 +69,7 @@ export function Sobre({ g, onAbierto, estatico }) {
         <button className="cara frente" onClick={() => setPaso(1)} disabled={paso > 0} aria-label={`Sobre para ${g.l.para || 'ti'}. Dale la vuelta`}>
           <span className="estampilla"><Estampilla g={g} tipo={g.e.estampilla} /></span>
           <Matasellos fecha={g.l.fecha} />
-          <span className="direccion" style={{ fontFamily: `"${LETRAS[g.l.letra][1]}", cursive` }}><small>Para</small>{g.l.para || 'ti'}</span>
+          <span className="direccion" style={{ fontFamily: `"${LETRAS[g.l.letra][1]}", serif`, '--e': LETRAS[g.l.letra][2] > 25 ? 1.25 : 1 }}><small>Para</small>{g.l.para || 'ti'}</span>
         </button>
         <div className="cara dorso">
           <div className="interior" /><div className="papelito" />

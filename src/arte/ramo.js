@@ -87,7 +87,7 @@ function estampado(c, w, giro, carta) {
   }
   if (w.t === 'carta') {
     const txt = ((carta?.text || '').replace(/\s+/g, ' ').trim() || 'Aquí se imprimirá lo que escribas en tu carta') + '   ·   '
-    c.fillStyle = rgba(claro ? '#fdf6e6' : '#2c2a4a', 0.78); c.font = `30px "${carta?.fuente || 'La Belle Aurore'}", cursive`
+    c.fillStyle = rgba(claro ? '#fdf6e6' : '#2c2a4a', 0.78); c.font = `30px "${carta?.fuente || 'Italianno'}", cursive`
     const largo = txt.repeat(Math.ceil(140 / txt.length) + 1)
     for (let y = -22, i = 0; y < 22; y++, i += 37) { const d = i % txt.length; c.fillText((largo.slice(d) + largo).slice(0, 120), -760, y * 40) }
   }

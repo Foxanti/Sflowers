@@ -2,10 +2,13 @@ import LZ from 'lz-string'
 import { FLOR } from './arte/flores.js'
 import { PAPELES, TINTES, CINTAS, FONDOS, MAX } from './arte/ramo.js'
 
+// Nombre, tipografía, tamaño e interlineado.
 export const LETRAS = {
-  aurora: ['Aurora', 'La Belle Aurore', 27, 1.35], manzana: ['Pluma', 'Homemade Apple', 19, 1.9], cuaderno: ['Cuaderno', 'Cedarville Cursive', 23, 1.55],
-  marcador: ['Marcador', 'Mansalva', 21, 1.65], elegante: ['Elegante', 'Italianno', 34, 1.08]
+  elegante: ['Cursiva', 'Italianno', 34, 1.08], caligrafia: ['Caligrafía', 'Great Vibes', 28, 1.4], clasica: ['Clásica', 'EB Garamond', 21, 1.6],
+  fina: ['Fina', 'Cormorant Garamond', 23, 1.48], editorial: ['Editorial', 'Playfair Display', 18.5, 1.75], sencilla: ['Tipo Arial', 'Arimo', 17.5, 1.75]
 }
+// Letras de antes: las cartas ya enviadas pasan a la más parecida.
+const LETRAS_VIEJAS = { aurora: 'elegante', manzana: 'elegante', cuaderno: 'clasica', marcador: 'sencilla' }
 export const HOJAS = { crema: 'Crema', rayada: 'Rayada', cuadros: 'Cuadriculada', kraft: 'Kraft', aereo: 'Correo aéreo', noche: 'Noche' }
 export const TINTAS = { azul: ['Azul', '#26356f'], negra: ['Negra', '#2a2530'], vino: ['Vino', '#7d1834'], verde: ['Verde', '#1f5a40'], violeta: ['Violeta', '#5b3390'], blanca: ['Blanca', '#fdf6e6'] }
 export const SOBRES = { rojo: ['Rojo', '#c93443'], kraft: ['Kraft', '#cfa470'], blanco: ['Blanco', '#faf6ec'], rosa: ['Rosa', '#f0a3b4'], verde: ['Verde', '#2b6148'], azul: ['Azul', '#33508f'], lila: ['Lila', '#b79ad8'] }
@@ -19,8 +22,8 @@ export const ESTAMPILLAS = {
 
 export const hoy = () => new Date().toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' })
 export const nuevo = (l = {}) => ({
-  b: { items: [], w: { t: 'liso', c: 'blanco', r: 'saten', rc: 'rosa' }, bg: 'campo' },
-  l: { para: '', de: '', fecha: hoy(), text: '', hoja: 'crema', letra: 'aurora', tinta: 'azul', ...l },
+  b: { items: [], w: { t: 'liso', c: 'blanco', r: 'saten', rc: 'rosa' }, bg: 'loto' },
+  l: { para: '', de: '', fecha: hoy(), text: '', hoja: 'crema', letra: 'elegante', tinta: 'azul', ...l },
   e: { c: 'rojo', s: 'dorado', lacre: 'clásico', estampilla: 'ramo' },
   p: null
 })
@@ -42,7 +45,7 @@ export function limpiar(g) {
         .map(i => ({ id: i.id, col: FLOR[i.id].col.includes(i.col) ? i.col : FLOR[i.id].col[0], x: num(i.x, 60, 940, 500), y: num(i.y, 90, 860, 430), s: num(i.s, 0.5, 1.6, 1), rot: num(i.rot, -7, 7, 0), v: num(Math.round(i.v), 0, 3, 0) })),
       w: { t: una(w.t, PAPELES, 'liso'), c: una(w.c, TINTES, 'blanco'), r: una(w.r, CINTAS, 'saten'), rc: una(w.rc, TINTES, 'rosa') }, bg: una(g.b.bg, FONDOS, 'campo')
     },
-    l: { para: txt(g.l.para, 40), de: txt(g.l.de, 40), fecha: txt(g.l.fecha, 40), text: txt(g.l.text, 3000), hoja: una(g.l.hoja, HOJAS, 'crema'), letra: una(g.l.letra, LETRAS, 'aurora'), tinta: una(g.l.tinta, TINTAS, 'azul') },
+    l: { para: txt(g.l.para, 40), de: txt(g.l.de, 40), fecha: txt(g.l.fecha, 40), text: txt(g.l.text, 3000), hoja: una(g.l.hoja, HOJAS, 'crema'), letra: una(una(g.l.letra, LETRAS_VIEJAS, '') ? LETRAS_VIEJAS[g.l.letra] : g.l.letra, LETRAS, 'elegante'), tinta: una(g.l.tinta, TINTAS, 'azul') },
     e: {
       c: una(g.e?.c, SOBRES, 'rojo'),
       s: una(g.e?.s, LACRES, 'dorado'),

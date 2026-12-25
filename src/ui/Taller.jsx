@@ -80,7 +80,7 @@ export default function Taller({ g, set, deshacer, rehacer, puede, onProbar }) {
     <main className="taller">
       <div className={'mesa en-' + paso}>
         <Fondo bg={b.bg} />
-        <header><h1>Carta en flor</h1>
+        <header><h1>Flores bonitas :3</h1>
           <div className="fila"><Boton i="atras" t="Deshacer" onClick={() => { setSel(-1); deshacer() }} disabled={!puede[0]} /><Boton i="adelante" t="Rehacer" onClick={() => { setSel(-1); rehacer() }} disabled={!puede[1]} /></div></header>
         {paso === 'carta' ? <div className="vista-carta"><Hoja l={l} ramo={b} ejemplo /></div> : paso === 'enviar' ? <Sobre g={g} estatico /> : (
           <Escena ramo={b} carta={carta} elegida={sel} onElegir={setSel} onMover={(i, x, y) => B(p => ({ items: p.items.map((o, n) => (n === i ? { ...o, x, y } : o)) }), 'mover' + i)} onTecla={tecla} etiqueta={`Tu ramo, con ${b.items.length} flores. Elige una y muévela con las flechas.`}>
@@ -122,7 +122,7 @@ export default function Taller({ g, set, deshacer, rehacer, puede, onProbar }) {
           {paso === 'carta' && <>
             <div className="par"><label>Para<input id="para" maxLength={40} value={l.para} onChange={ev => L({ para: ev.target.value }, 'para')} autoComplete="off" /></label><label>De<input id="de" maxLength={40} value={l.de} onChange={ev => L({ de: ev.target.value }, 'de')} autoComplete="off" /></label></div>
             <label>Tu carta<textarea id="texto" rows={9} maxLength={3000} value={l.text} onChange={ev => L({ text: ev.target.value }, 'text')} placeholder="Escribe como le hablarías en persona." /></label>
-            <Grupo t="Letra"><div className="chips letras">{Object.entries(LETRAS).map(([k, [t, f]]) => <button key={k} aria-pressed={l.letra === k} style={{ fontFamily: `"${f}"` }} onClick={() => L({ letra: k })}>{t}</button>)}</div></Grupo>
+            <Grupo t="Letra"><div className="chips letras">{Object.entries(LETRAS).map(([k, [t, f, s]]) => <button key={k} aria-pressed={l.letra === k} style={{ fontFamily: `"${f}"`, fontSize: Math.max(18, s * 0.85) }} onClick={() => L({ letra: k })}>{t}</button>)}</div></Grupo>
             <Grupo t="Papel de carta"><div className="chips">{Object.entries(HOJAS).map(([k, t]) => <button key={k} aria-pressed={l.hoja === k} onClick={() => L({ hoja: k, tinta: k === 'noche' ? 'blanca' : l.tinta === 'blanca' && k !== 'kraft' ? 'azul' : l.tinta })}>{t}</button>)}</div></Grupo>
             {l.hoja !== 'noche' && <Grupo t="Tinta"><Colores t="Color de la tinta" lista={TINTAS} op={Object.keys(TINTAS).filter(k => k !== 'blanca' || l.hoja === 'kraft')} v={l.tinta} on={tinta => L({ tinta })} /></Grupo>}
             <label>Fecha<input id="fecha" maxLength={40} value={l.fecha} onChange={ev => L({ fecha: ev.target.value }, 'fecha')} autoComplete="off" /></label>

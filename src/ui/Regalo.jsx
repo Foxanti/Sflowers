@@ -22,7 +22,7 @@ function Retrato({ foto, flores }) {
 export default function Regalo({ g, prueba, onVolver, onResponder }) {
   const [abierto, setAbierto] = useState(false), [toque, setToque] = useState(null), arriba = useRef()
   const lista = especies(g.b)
-  useEffect(() => { document.title = g.l.para ? `Una carta para ${g.l.para}` : 'Tienes una carta'; return () => { document.title = 'Carta en flor' } }, [g.l.para])
+  useEffect(() => { document.title = g.l.para ? `Una carta para ${g.l.para}` : 'Tienes una carta'; return () => { document.title = 'Flores bonitas :3' } }, [g.l.para])
   useEffect(() => { if (abierto) { scrollTo(0, 0); arriba.current?.focus({ preventScroll: true }) } }, [abierto])
   return (
     <main className="regalo">

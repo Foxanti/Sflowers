@@ -1,4 +1,4 @@
-# Carta en flor
+# Flores bonitas :3
 
 - El proyecto está en español: código, textos y mensajes de commit.
 - Quien es dueño del repositorio pidió figurar como coautor en cada commit. Agrega siempre esta línea al final del mensaje:
