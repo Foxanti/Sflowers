@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { FLORES, FLOR, CLASES, COLORES } from '../arte/flores.js'
 import { PAPELES, TINTES, CINTAS, PAISAJES, LISOS, sorpresa, agregar, ordenar, especies, MAX } from '../arte/ramo.js'
-import { LETRAS, HOJAS, TINTAS, SOBRES, LACRES, IDEAS, cifrar, compacto, cartaPapel } from '../datos.js'
+import { LETRAS, HOJAS, TINTAS, SOBRES, LACRES, cifrar, compacto, cartaPapel } from '../datos.js'
 import { Escena, Fondo, Flor, MiniRamo, MiniFondo, fotoRamo, bajar } from './Escena.jsx'
 import { Hoja, Sobre } from './Papel.jsx'
 import { VISTA } from './Regalo.jsx'
@@ -23,9 +23,16 @@ const sin = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(
 
 export default function Taller({ g, set, deshacer, rehacer, puede, onProbar, duenio }) {
   const [paso, setPaso] = useState('flores'), [sel, setSel] = useState(-1), [clase, setClase] = useState('todas'), [busca, setBusca] = useState(''), [aviso, setAviso] = useState(''), [colDe, setColDe] = useState({})
+  const [foto, setFoto] = useState(null), [fotoUrl, setFotoUrl] = useState('')
   const panel = useRef(), { b, l, e } = g, carta = useMemo(() => cartaPapel(l), [l.text, l.letra]), it = b.items[sel]
   useEffect(() => { panel.current.scrollTop = 0; setSel(-1); setAviso('') }, [paso])
   useEffect(() => { if (sel >= b.items.length) setSel(-1) }, [b.items.length])
+  useEffect(() => {
+    if (!foto) { setFotoUrl(''); return }
+    const url = URL.createObjectURL(foto)
+    setFotoUrl(url)
+    return () => URL.revokeObjectURL(url)
+  }, [foto])
 
   const B = (x, tag) => set(p => ({ ...p, b: { ...p.b, ...(typeof x === 'function' ? x(p.b) : x) } }), tag)
   const W = x => B(p => ({ w: { ...p.w, ...x } })), L = (x, tag) => set(p => ({ ...p, l: { ...p.l, ...x } }), tag), E = x => set(p => ({ ...p, e: { ...p.e, ...x } }))
@@ -46,11 +53,27 @@ export default function Taller({ g, set, deshacer, rehacer, puede, onProbar, due
   }
   const siguiente = id => { const n = b.items.map((x, i) => (x.id === id ? i : -1)).filter(i => i >= 0); setSel(n[(n.indexOf(sel) + 1) % n.length]) }
 
-  const q = sin(busca.trim()), visibles = FLORES.filter(f => (clase === 'todas' || f.clase === clase) && (!q || sin(f.n + ' ' + f.lat + ' ' + f.di).includes(q)))
+  const q = sin(busca.trim()), visibles = FLORES.filter(f => (clase === 'todas' || f.clase === clase) && (!q || sin(f.n + ' ' + f.lat).includes(q)))
   const enlace = () => location.origin + location.pathname + '#r=' + cifrar(g)
   const mensaje = () => `${l.para ? l.para + ', te' : 'Te'} mandé flores y una carta. Ábrela aquí: `
   const copiar = async () => { try { await navigator.clipboard.writeText(enlace()); setAviso('Enlace copiado. Pégalo en el chat de quien quieras.') } catch { setAviso('El navegador no dejó copiar. Usa el botón de compartir.') } }
-  const compartir = async () => { try { await navigator.share({ title: 'Una carta para ti', text: mensaje(), url: enlace() }) } catch { /* cancelado */ } }
+  const adjuntar = ev => {
+    const archivo = ev.target.files?.[0]
+    if (!archivo) return
+    if (!archivo.type.startsWith('image/')) { setAviso('Selecciona una imagen.'); ev.target.value = ''; return }
+    if (archivo.size > 10 * 1024 * 1024) { setAviso('La foto no puede superar 10 MB.'); ev.target.value = ''; return }
+    setFoto(archivo)
+  }
+  const compartir = async () => {
+    if (!navigator.share) { await copiar(); return }
+    const datos = { title: 'Una carta para ti', text: mensaje(), url: enlace() }
+    if (foto) {
+      try {
+        if (navigator.canShare && navigator.canShare({ files: [foto] })) datos.files = [foto]
+      } catch { /* compartir sin archivo */ }
+    }
+    try { await navigator.share(datos) } catch (error) { if (error.name !== 'AbortError') setAviso('El navegador no pudo abrir las opciones para compartir.') }
+  }
 
   return (
     <main className="taller">
@@ -75,10 +98,10 @@ export default function Taller({ g, set, deshacer, rehacer, puede, onProbar, due
         <div className="cuerpo" ref={panel}>
           {paso === 'flores' && <>
             <Grupo t="Elige flor por flor">
-              <input id="busca" type="search" placeholder="Busca por nombre o por lo que dice" aria-label="Buscar flores" value={busca} onChange={ev => setBusca(ev.target.value)} />
+              <input id="busca" type="search" placeholder="Busca por nombre" aria-label="Buscar flores" value={busca} onChange={ev => setBusca(ev.target.value)} />
               <div className="chips">{Object.entries({ todas: 'Todas', ...CLASES }).map(([k, t]) => <button key={k} aria-pressed={clase === k} onClick={() => setClase(k)}>{t}</button>)}</div>
               {aviso && <p className="aviso" role="status">{aviso}</p>}
-              <div className="flores">{visibles.map(f => <button key={f.id} onClick={() => pon(f.id)} aria-label={`Poner ${f.n}. Dice: ${f.di}`}><Flor id={f.id} col={colDe[f.id] || f.col[0]} px={84} /><b>{f.n}</b><span>{f.di}</span></button>)}</div>
+              <div className="flores">{visibles.map(f => <button key={f.id} onClick={() => pon(f.id)} aria-label={`Poner ${f.n}`}><Flor id={f.id} col={colDe[f.id] || f.col[0]} px={84} /><b>{f.n}</b></button>)}</div>
               {!visibles.length && <p>No encontré ninguna flor así. Prueba con otra palabra.</p>}
             </Grupo>
             {b.items.length > 0 && <Grupo t={`En tu ramo: ${b.items.length}`}><div className="chips">{especies(b).map(x => <button key={x.id} aria-pressed={it?.id === x.id} onClick={() => siguiente(x.id)}>{FLOR[x.id].n} × {x.n}</button>)}</div></Grupo>}
@@ -98,7 +121,6 @@ export default function Taller({ g, set, deshacer, rehacer, puede, onProbar, due
           {paso === 'carta' && <>
             <div className="par"><label>Para<input id="para" maxLength={40} value={l.para} onChange={ev => L({ para: ev.target.value }, 'para')} autoComplete="off" /></label><label>De<input id="de" maxLength={40} value={l.de} onChange={ev => L({ de: ev.target.value }, 'de')} autoComplete="off" /></label></div>
             <label>Tu carta<textarea id="texto" rows={9} maxLength={3000} value={l.text} onChange={ev => L({ text: ev.target.value }, 'text')} placeholder="Escribe como le hablarías en persona." /></label>
-            <Grupo t="Si no sabes cómo empezar"><div className="chips">{IDEAS.map(([t, x]) => <button key={t} onClick={() => L({ text: !l.text.trim() || IDEAS.some(o => o[1] === l.text) ? x : l.text.trimEnd() + '\n\n' + x })}>{t}</button>)}</div></Grupo>
             <Grupo t="Letra"><div className="chips letras">{Object.entries(LETRAS).map(([k, [t, f]]) => <button key={k} aria-pressed={l.letra === k} style={{ fontFamily: `"${f}"` }} onClick={() => L({ letra: k })}>{t}</button>)}</div></Grupo>
             <Grupo t="Papel de carta"><div className="chips">{Object.entries(HOJAS).map(([k, t]) => <button key={k} aria-pressed={l.hoja === k} onClick={() => L({ hoja: k, tinta: k === 'noche' ? 'blanca' : l.tinta === 'blanca' && k !== 'kraft' ? 'azul' : l.tinta })}>{t}</button>)}</div></Grupo>
             {l.hoja !== 'noche' && <Grupo t="Tinta"><Colores t="Color de la tinta" lista={TINTAS} op={Object.keys(TINTAS).filter(k => k !== 'blanca' || l.hoja === 'kraft')} v={l.tinta} on={tinta => L({ tinta })} /></Grupo>}
@@ -113,8 +135,9 @@ export default function Taller({ g, set, deshacer, rehacer, puede, onProbar, due
               <button className="boton" onClick={onProbar}>Ver cómo le llegará</button>
               {VISTA ? <p>Esta es una vista previa. Los botones para mandar el enlace y bajar la foto aparecen cuando la página está en Netlify.</p> : <>
                 <button className="boton claro" onClick={copiar}>Copiar el enlace</button>
-                <a className="boton claro" href={'https://wa.me/?text=' + encodeURIComponent(mensaje() + enlace())} target="_blank" rel="noreferrer">Mandar por WhatsApp</a>
-                {navigator.share && <button className="boton claro" onClick={compartir}>Compartir de otra forma</button>}
+                <label className="adjunto"><span>Adjuntar foto <small>(opcional)</small></span><input type="file" accept="image/*" onChange={adjuntar} /></label>
+                {fotoUrl && <div className="foto-adjunta"><img src={fotoUrl} alt="Vista previa de la foto adjunta" /><button type="button" className="liga" onClick={() => setFoto(null)}>Quitar foto</button></div>}
+                <button className="boton claro" onClick={compartir}>Compartir</button>
                 <button className="boton claro" onClick={async () => bajar(await fotoRamo(b, carta), 'ramo.png')}>Guardar foto del ramo</button></>}
               {aviso && <p className="aviso" role="status">{aviso}</p>}
             </div>

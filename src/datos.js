@@ -46,10 +46,3 @@ export const guardar = g => { try { localStorage.setItem(CLAVE, JSON.stringify(g
 
 export const cartaPapel = l => ({ text: l.text, fuente: LETRAS[l.letra][1] })
 
-export const IDEAS = [
-  ['Porque sí', 'No hay fecha especial ni motivo. Hoy vi algo bonito y pensé en ti, y me pareció razón suficiente para mandarte flores.\n\nEstas no se marchitan, así que puedes volver a verlas cuando quieras.'],
-  ['Gracias', 'Quería darte las gracias, pero bien dichas: por estar, por escuchar, y por las cosas pequeñas que haces sin darte cuenta de lo mucho que ayudan.\n\nCada flor de este ramo va por una de ellas.'],
-  ['Cumpleaños', 'Feliz cumpleaños.\n\nTe deseo un año con tiempo para lo que te gusta, con buenas noticias y con muchas flores. Aquí van las primeras.'],
-  ['Te extraño', 'Hay días en que la distancia se nota más. Hoy es uno de ellos.\n\nComo no puedo llegar con un ramo a tu puerta, te lo mando así. Guárdame un lugar para cuando nos veamos.'],
-  ['Te quiero', 'He empezado esta carta varias veces y siempre termino en lo mismo: te quiero.\n\nElegí estas flores una por una. Abajo puedes leer lo que dice cada una, porque a ellas les sale mejor que a mí.']
-]

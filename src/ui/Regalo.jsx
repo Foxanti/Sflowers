@@ -21,15 +21,11 @@ export default function Regalo({ g, prueba, onVolver, onResponder }) {
           <div className="dos" tabIndex={-1} ref={arriba}>
             <div className="lado-ramo">
               <Escena ramo={g.b} carta={cartaPapel(g.l)} brota onElegir={(i, p) => setToque(i < 0 ? null : { ...p, id: g.b.items[i].id })} elegida={-1} etiqueta={'Ramo con ' + lista.map(e => FLOR[e.id].n).join(', ')}>
-                {toque && <div className="etiqueta" style={{ left: `clamp(110px, ${toque.x}px, calc(100% - 110px))`, top: toque.y }} role="status"><b>{FLOR[toque.id].n}</b><span>{FLOR[toque.id].di}</span></div>}
+                {toque && <div className="etiqueta" style={{ left: `clamp(110px, ${toque.x}px, calc(100% - 110px))`, top: toque.y }} role="status"><b>{FLOR[toque.id].n}</b></div>}
               </Escena>
             </div>
             <div className="lado-carta"><Hoja l={g.l} ramo={g.b} /></div>
           </div>
-          {lista.length > 0 && <section className="dicen">
-            <h2>Lo que dice tu ramo</h2>
-            <ul>{lista.map(e => <li key={e.id}><Flor id={e.id} col={e.col} v={e.v} px={104} /><div><q>{FLOR[e.id].di}</q><span>{FLOR[e.id].n}</span><i lang="la">{FLOR[e.id].lat}</i></div></li>)}</ul>
-          </section>}
           <section className="ahora">
             <h2>Ahora te toca a ti</h2>
             <p>Hay 45 flores esperando en el taller. Arma el ramo que quieras y mándalo con una carta{g.l.de ? `, a ${g.l.de} o a quien tú quieras` : ''}.</p>
